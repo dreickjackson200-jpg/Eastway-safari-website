@@ -3,13 +3,16 @@ import { Reveal, SectionHead } from '../components/ui'
 import { company } from '../data/content'
 import { MANUAL_REVIEWS, type ManualReview } from '../data/reviews'
 
+const MAX_DISPLAYED_REVIEWS = 4
+
 function formatMeta(review: ManualReview) {
   return [review.packageName, review.origin, review.tripType].filter(Boolean).join(' · ')
 }
 
 /** Hidden when there are no reviews in src/data/reviews.ts. */
 export default function Reviews() {
-  if (!MANUAL_REVIEWS.length) return null
+  const visibleReviews = MANUAL_REVIEWS.slice(0, MAX_DISPLAYED_REVIEWS)
+  if (!visibleReviews.length) return null
 
   return (
     <section id="reviews" className="mx-auto max-w-7xl px-5 pb-24 sm:px-8 lg:pb-32">
@@ -17,7 +20,7 @@ export default function Reviews() {
         Verified feedback from Eastway Adventures LTD on Tripadvisor.
       </SectionHead>
       <div className="mt-12 gap-5 md:columns-2 lg:columns-3">
-        {MANUAL_REVIEWS.map((review, index) => (
+        {visibleReviews.map((review, index) => (
           <Reveal key={review.id} className="mb-5 break-inside-avoid">
             <figure className="glass lift relative overflow-hidden rounded-2xl p-7">
               <span

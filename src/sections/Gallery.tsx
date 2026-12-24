@@ -1,10 +1,21 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ChevronLeft, ChevronRight, Film, LayoutGrid, Play, X } from 'lucide-react'
+import {
+  ArrowDownToLine,
+  ArrowUpFromLine,
+  ChevronLeft,
+  ChevronRight,
+  Film,
+  Layers,
+  LayoutGrid,
+  Play,
+  RotateCcw,
+  X,
+} from 'lucide-react'
 import { EastwayStamp, Img, SectionHead } from '../components/ui'
 import { gallery, galleryTabs, type GalleryItem, type GalleryTab } from '../data/content'
 
-type ViewMode = 'bento' | 'filmstrip'
+type ViewMode = 'bento' | 'filmstrip' | 'desk'
 
 function Lightbox({
   items,
@@ -103,11 +114,46 @@ function bentoSpan(index: number, isAll: boolean) {
   return 'sm:col-span-1 lg:col-span-4 lg:row-span-1'
 }
 
+function tiltFor(id: string | number) {
+  const s = String(id)
+  let hash = 0
+  for (let i = 0; i < s.length; i++) hash = (hash * 31 + s.charCodeAt(i)) % 360
+  return ((hash % 13) - 6) * 0.65
+}
+
 export default function Gallery() {
   const [tab, setTab] = useState<GalleryTab>('All')
   const [mode, setMode] = useState<ViewMode>('bento')
   const [index, setIndex] = useState<number | null>(null)
+  const [stackOrder, setStackOrder] = useState<string[]>([])
+  const [resetKey, setResetKey] = useState(0)
+  const deckRef = useRef<HTMLDivElement>(null)
+
   const items = gallery.filter((g) => tab === 'All' || g.tabs.includes(tab))
+
+  const itemIds = items.map((g) => String(g.id))
+  const existingIds = stackOrder.filter((id) => itemIds.includes(id))
+  const missingIds = itemIds.filter((id) => !existingIds.includes(id))
+  const orderedIds = [...existingIds, ...missingIds]
+
+  const bringToFront = (id: string) => {
+    setStackOrder((prev) => {
+      const base = prev.length ? prev : itemIds
+      return [...base.filter((x) => x !== id), id]
+    })
+  }
+
+  const sendToBack = (id: string) => {
+    setStackOrder((prev) => {
+      const base = prev.length ? prev : itemIds
+      return [id, ...base.filter((x) => x !== id)]
+    })
+  }
+
+  const zIndexFor = (id: string) => {
+    const pos = orderedIds.indexOf(id)
+    return pos === -1 ? 1 : pos + 1
+  }
 
   const handleTabChange = (nextTab: GalleryTab) => {
     setTab(nextTab)
@@ -156,11 +202,20 @@ export default function Gallery() {
               <Film size={15} aria-hidden="true" />
               Filmstrip
             </button>
+            <button
+              type="button"
+              className="pill inline-flex items-center gap-1.5"
+              aria-pressed={mode === 'desk'}
+              onClick={() => setMode('desk')}
+            >
+              <Layers size={15} aria-hidden="true" />
+              Desk
+            </button>
           </div>
         </div>
       </div>
 
-      {mode === 'bento' ? (
+      {mode === 'bento' && (
         <ul className="mt-10 grid auto-rows-[230px] grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-12">
           <AnimatePresence mode="popLayout" initial={false}>
             {items.map((g, n) => (
@@ -206,7 +261,9 @@ export default function Gallery() {
             ))}
           </AnimatePresence>
         </ul>
-      ) : (
+      )}
+
+      {mode === 'filmstrip' && (
         <div className="no-bar mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4">
           {items.map((g, n) => (
             <motion.div
@@ -247,6 +304,115 @@ export default function Gallery() {
               </button>
             </motion.div>
           ))}
+        </div>
+      )}
+
+      {mode === 'desk' && (
+        <div className="mt-10">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3 text-xs text-mute">
+            <span>Drag cards to rearrange · Click Front / Back to layer · Click caption or play to open</span>
+            <button
+              type="button"
+              className="pill inline-flex items-center gap-1.5"
+              onClick={() => {
+                setStackOrder([])
+                setResetKey((k) => k + 1)
+              }}
+            >
+              <RotateCcw size={14} aria-hidden="true" />
+              Reset deck
+            </button>
+          </div>
+
+          <div
+            ref={deckRef}
+            key={`${tab}-${resetKey}`}
+            className="glass relative grid min-h-[560px] grid-cols-1 gap-5 overflow-hidden rounded-3xl border border-white/10 p-5 sm:grid-cols-2 lg:grid-cols-4"
+          >
+            {items.map((g, n) => {
+              const id = String(g.id)
+              const tilt = tiltFor(g.id)
+              return (
+                <motion.div
+                  key={g.id}
+                  drag
+                  dragConstraints={deckRef}
+                  dragElastic={0.14}
+                  dragMomentum={false}
+                  onPointerDown={() => bringToFront(id)}
+                  initial={{ opacity: 0, scale: 0.94, rotate: tilt * 1.5 }}
+                  animate={{ opacity: 1, scale: 1, rotate: tilt }}
+                  whileDrag={{ scale: 1.04, rotate: 0, cursor: 'grabbing' }}
+                  transition={{ type: 'spring', stiffness: 280, damping: 24 }}
+                  style={{ zIndex: zIndexFor(id) }}
+                  className="group relative cursor-grab touch-none rounded-2xl border border-white/15 bg-obsidian/90 p-2.5 shadow-2xl"
+                >
+                  <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl">
+                    <Img
+                      photo={g.photo}
+                      sizes="(min-width: 1024px) 320px, (min-width: 640px) 50vw, 100vw"
+                      className="size-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 bg-gradient-to-t from-obsidian/80 via-transparent to-transparent"
+                    />
+                    {g.eastway && (
+                      <span className="absolute top-2.5 right-2.5">
+                        <EastwayStamp />
+                      </span>
+                    )}
+                    {g.video && (
+                      <button
+                        type="button"
+                        onClick={() => setIndex(n)}
+                        aria-label={`Play video: ${g.caption}`}
+                        className="glass-deep absolute top-1/2 left-1/2 grid size-12 -translate-1/2 place-items-center rounded-full text-teal"
+                      >
+                        <Play size={18} fill="currentColor" className="ml-0.5" />
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="mt-2.5 flex items-center justify-between gap-2 px-1">
+                    <button
+                      type="button"
+                      onClick={() => setIndex(n)}
+                      className="truncate text-left text-xs font-semibold text-ink hover:text-teal"
+                    >
+                      {g.caption}
+                    </button>
+                    <div className="flex shrink-0 gap-1">
+                      <button
+                        type="button"
+                        title="Bring forward"
+                        aria-label={`Bring ${g.caption} forward`}
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          bringToFront(id)
+                        }}
+                        className="rounded-md border border-white/10 bg-white/5 p-1 text-ink/80 hover:border-teal hover:text-teal"
+                      >
+                        <ArrowUpFromLine size={13} />
+                      </button>
+                      <button
+                        type="button"
+                        title="Send backward"
+                        aria-label={`Send ${g.caption} backward`}
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          sendToBack(id)
+                        }}
+                        className="rounded-md border border-white/10 bg-white/5 p-1 text-ink/80 hover:border-teal hover:text-teal"
+                      >
+                        <ArrowDownToLine size={13} />
+                      </button>
+                    </div>
+                  </div>
+                </motion.div>
+              )
+            })}
+          </div>
         </div>
       )}
 

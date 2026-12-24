@@ -20,12 +20,14 @@ export interface Quote {
   notes: string
 }
 
-const first = packages[0]
+/** Package selector value for a fully custom trip, priced by hand in the reply. */
+export const CUSTOM_PACKAGE = 'custom'
+
 const initial: Quote = {
-  packageId: first.id,
+  packageId: '',
   startDate: '',
   flexible: false,
-  days: first.days,
+  days: 1,
   adults: 2,
   children: 0,
   childAges: '',
@@ -44,13 +46,15 @@ export const LIMITS = { days: [1, 30], adults: [1, 20], children: [0, 12] } as c
 
 function useQuoteState() {
   const [quote, setQuote] = useState<Quote>(initial)
-  const pkg = packages.find((p) => p.id === quote.packageId) ?? first
+  const pkg = packages.find((p) => p.id === quote.packageId) ?? null
+  const isCustom = quote.packageId === CUSTOM_PACKAGE
   const guests = quote.adults + quote.children
-  const total = pkg.rate * quote.days * guests
+  const total = pkg ? pkg.rate * quote.days * guests : 0
 
   const actions = useMemo(() => {
     const set = <K extends keyof Quote>(key: K, value: Quote[K]) => setQuote((q) => ({ ...q, [key]: value }))
     const selectPackage = (id: string) => {
+      if (id === CUSTOM_PACKAGE) return setQuote((q) => ({ ...q, packageId: id }))
       const next = packages.find((p) => p.id === id)
       if (next) setQuote((q) => ({ ...q, packageId: id, days: next.days }))
     }
@@ -74,7 +78,7 @@ function useQuoteState() {
     return { set, selectPackage, selectStyle, toggleAddOn, togglePark, reset: () => setQuote(initial) }
   }, [])
 
-  return { quote, pkg, guests, total, ...actions }
+  return { quote, pkg, isCustom, guests, total, ...actions }
 }
 
 type QuoteContext = ReturnType<typeof useQuoteState>
@@ -105,9 +109,12 @@ export function whatsappLink(message = 'Hello Eastway, I would like to ask about
   return `https://wa.me/${company.whatsapp}?text=${encodeURIComponent(message)}`
 }
 
-export function quoteMessage({ quote, pkg, total }: Pick<QuoteContext, 'quote' | 'pkg' | 'total'>) {
+export const packageLabel = ({ pkg, isCustom }: Pick<QuoteContext, 'pkg' | 'isCustom'>) =>
+  pkg ? pkg.name : isCustom ? 'Custom trip' : 'No package selected'
+
+export function quoteMessage({ quote, pkg, isCustom, total }: Pick<QuoteContext, 'quote' | 'pkg' | 'isCustom' | 'total'>) {
   const lines: [string, string][] = [
-    ['Package', `${pkg.name} (${pkg.style})`],
+    ['Package', pkg ? `${pkg.name} (${pkg.style})` : packageLabel({ pkg, isCustom })],
     ['Custom parks', parkNames(quote.parks).join(', ')],
     ['Start date', `${formatDate(quote.startDate) || 'Not decided'}${quote.flexible ? ', flexible' : ''}`],
     ['Days', String(quote.days)],
@@ -121,7 +128,7 @@ export function quoteMessage({ quote, pkg, total }: Pick<QuoteContext, 'quote' |
     ['WhatsApp', quote.whatsapp],
     ['Country', quote.country],
     ['Notes', quote.notes],
-    ['Website estimate', `${usd(total)} (${usd(pkg.rate)} per guest per day, add-ons not included)`],
+    ['Website estimate', pkg ? `${usd(total)} (${usd(pkg.rate)} per guest per day, add-ons not included)` : 'Priced in your reply'],
   ]
   return ['Hello Eastway, I would like to book a trip.', '', ...lines.filter(([, v]) => v.trim()).map(([k, v]) => `${k}: ${v}`)].join('\n')
 }

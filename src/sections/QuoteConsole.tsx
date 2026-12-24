@@ -4,7 +4,7 @@ import { BedDouble, Check, LoaderCircle, MountainSnow, PlaneLanding, Sunrise, Tr
 import BackgroundVideo from '../components/BackgroundVideo'
 import { Counter, Reveal, SectionHead, Switch, WhatsAppIcon } from '../components/ui'
 import { RATES_ARE_DRAFT, addOns, company, packages, parks, styles, tents, type AddOnId } from '../data/content'
-import { LIMITS, addOnNames, formatDate, parkNames, plural, quoteMessage, usd, useQuote, whatsappLink, type Quote } from '../lib/quote'
+import { CUSTOM_PACKAGE, LIMITS, addOnNames, formatDate, packageLabel, parkNames, plural, quoteMessage, usd, useQuote, whatsappLink, type Quote } from '../lib/quote'
 
 type Errors = Partial<Record<keyof Quote, string>>
 type Status = 'idle' | 'sending' | 'sent' | 'error'
@@ -106,8 +106,8 @@ export default function QuoteConsole() {
       email: quote.email.trim(),
       whatsapp: quote.whatsapp.trim(),
       country: quote.country.trim(),
-      package: pkg.name,
-      style: pkg.style,
+      package: packageLabel(ctx),
+      style: pkg?.style ?? 'Custom',
       'start-date': quote.startDate,
       'flexible-dates': quote.flexible ? 'Yes' : 'No',
       days: String(quote.days),
@@ -118,7 +118,7 @@ export default function QuoteConsole() {
       'add-ons': addOnNames(quote.addOns).join(', ') || 'None',
       parks: parkNames(quote.parks).join(', ') || 'None',
       flight: quote.flight.trim(),
-      estimate: `${usd(total)} (${usd(pkg.rate)} x ${quote.days} days x ${guests} guests)`,
+      estimate: pkg ? `${usd(total)} (${usd(pkg.rate)} x ${quote.days} days x ${guests} guests)` : 'Priced in reply',
       notes: quote.notes.trim(),
     })
     try {
@@ -163,7 +163,8 @@ export default function QuoteConsole() {
             </span>
             <h3 className="mt-6 text-3xl">Request sent. Thank you, {quote.name.trim().split(/\s+/)[0]}.</h3>
             <p className="mt-4 text-lg leading-relaxed text-mute">
-              We have your {quote.days}-day {pkg.name} for {plural(guests, 'guest')}, estimated at {usd(total)}. We will reply to {quote.email}.
+              We have your {quote.days}-day {packageLabel(ctx)} for {plural(guests, 'guest')}
+              {pkg ? `, estimated at ${usd(total)}` : ''}. We will reply to {quote.email}.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <a href={whatsappLink(quoteMessage(ctx))} target="_blank" rel="noreferrer" className="btn btn-ghost">
@@ -186,11 +187,15 @@ export default function QuoteConsole() {
               <Panel n="01" title="Trip Parameters">
                 <Field id="q-package" label="Package">
                   <select id="q-package" className="field" value={quote.packageId} onChange={(e) => selectPackage(e.target.value)}>
+                    <option value="" disabled>
+                      Select a package
+                    </option>
                     {packages.map((p) => (
                       <option key={p.id} value={p.id}>
                         {p.name}, {plural(p.days, 'day')}, {usd(p.rate)}/day
                       </option>
                     ))}
+                    <option value={CUSTOM_PACKAGE}>Custom trip</option>
                   </select>
                 </Field>
                 <div role="group" aria-labelledby="style-label">
@@ -199,7 +204,7 @@ export default function QuoteConsole() {
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {styles.map((s) => (
-                      <button key={s} type="button" className="pill" aria-pressed={pkg.style === s} onClick={() => selectStyle(s)}>
+                      <button key={s} type="button" className="pill" aria-pressed={pkg?.style === s} onClick={() => selectStyle(s)}>
                         {s}
                       </button>
                     ))}
@@ -211,7 +216,7 @@ export default function QuoteConsole() {
                   </Field>
                   <Switch label="My dates are flexible" checked={quote.flexible} onChange={(v) => set('flexible', v)} />
                 </div>
-                <Counter label="Days" hint={`Usual length: ${pkg.days}`} value={quote.days} min={LIMITS.days[0]} max={LIMITS.days[1]} onChange={(n) => set('days', n)} />
+                <Counter label="Days" hint={pkg ? `Usual length: ${pkg.days}` : 'Pick a package to see its usual length'} value={quote.days} min={LIMITS.days[0]} max={LIMITS.days[1]} onChange={(n) => set('days', n)} />
                 <div role="group" aria-labelledby="parks-label" aria-describedby="parks-hint">
                   <div id="parks-label" className="font-semibold">
                     Custom park selection
@@ -326,16 +331,20 @@ export default function QuoteConsole() {
                   <span className="pulse-dot" aria-hidden="true" />
                   Live estimate
                 </div>
-                <p className="mt-4 font-display text-xl leading-tight font-semibold tracking-tight">{pkg.name}</p>
-                <p className="mt-1 text-sm text-mute">{pkg.style}</p>
+                <p className="mt-4 font-display text-xl leading-tight font-semibold tracking-tight">{packageLabel(ctx)}</p>
+                <p className="mt-1 text-sm text-mute">{pkg ? pkg.style : ctx.isCustom ? 'Custom itinerary' : 'Choose a package to see an estimate'}</p>
 
                 <div className="mt-6 overflow-hidden font-mono text-5xl font-bold tracking-tighter tabular-nums text-amber" aria-live="polite" aria-atomic="true">
-                  <motion.span key={total} initial={{ y: 18, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }} className="block">
-                    {usd(total)}
+                  <motion.span key={pkg ? total : 'none'} initial={{ y: 18, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }} className="block">
+                    {pkg ? usd(total) : '--'}
                   </motion.span>
                 </div>
                 <p className="mt-2 font-mono text-[0.82rem] text-ink/90">
-                  {usd(pkg.rate)} × {plural(quote.days, 'day')} × {plural(guests, 'guest')}
+                  {pkg
+                    ? `${usd(pkg.rate)} × ${plural(quote.days, 'day')} × ${plural(guests, 'guest')}`
+                    : ctx.isCustom
+                      ? 'Custom trips are priced in our reply'
+                      : 'No package selected'}
                 </p>
 
                 <dl className="mt-6 border-t border-white/12 pt-2 text-sm">

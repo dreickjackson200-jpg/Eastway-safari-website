@@ -65,6 +65,7 @@ const spans: Record<DestinationId, string> = {
   kilimanjaro: 'min-h-72 lg:min-h-0 lg:col-span-4',
   manyara: 'min-h-72 lg:min-h-0 lg:col-span-4',
   arusha: 'min-h-72 lg:min-h-0 sm:col-span-2 lg:col-span-4',
+  zanzibar: 'min-h-72 lg:min-h-0 sm:col-span-2 lg:col-span-12',
 }
 
 export default function Destinations({ onPick }: { onPick: (id: DestinationId) => void }) {

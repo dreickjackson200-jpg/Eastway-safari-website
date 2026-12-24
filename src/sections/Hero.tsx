@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react'
 import { ArrowRight, Car, LifeBuoy, MountainSnow, PlaneLanding, ShieldCheck, Sunrise } from 'lucide-react'
 import BackgroundVideo from '../components/BackgroundVideo'
+import { LogoFull } from '../components/Logo'
 import { WhatsAppIcon } from '../components/ui'
 import { company, offerings } from '../data/content'
 import { whatsappLink } from '../lib/quote'
@@ -16,6 +17,7 @@ export default function Hero() {
       <div aria-hidden="true" className="scanlines absolute inset-0" />
 
       <div className="relative mx-auto w-full max-w-7xl px-5 pt-28 pb-6 sm:px-8 sm:pb-8">
+        <LogoFull className="mb-6 block w-40 sm:w-48" />
         <p style={i(0)} className="rise glass-deep inline-flex items-center gap-3 rounded-full px-4 py-2.5 font-mono text-[0.7rem] font-medium tracking-[0.08em] shadow-[0_0_32px_-8px_rgb(0_245_160/0.55)] sm:text-xs">
           <span className="pulse-dot" aria-hidden="true" />
           ARUSHA, TANZANIA · LOCALLY OPERATED

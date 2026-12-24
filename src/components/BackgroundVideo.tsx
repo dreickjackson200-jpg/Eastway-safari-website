@@ -50,8 +50,23 @@ export default function BackgroundVideo({
   }, [name])
 
   useEffect(() => {
-    if (src) video.current?.play().catch(() => {})
+    if (!src) return
+    const resume = () => {
+      if (!document.hidden) video.current?.play().catch(() => {})
+    }
+    resume()
+    document.addEventListener('visibilitychange', resume)
+    return () => document.removeEventListener('visibilitychange', resume)
   }, [src])
+
+  /** Browsers can pause muted video (power saving, tab switches); start it again straight away. */
+  const keepPlaying = (e: { currentTarget: HTMLVideoElement }) => {
+    const v = e.currentTarget
+    if (!document.hidden) {
+      if (v.ended) v.currentTime = 0
+      v.play().catch(() => {})
+    }
+  }
 
   return (
     <div ref={wrap} aria-hidden="true" className="absolute inset-0 overflow-hidden bg-carbon">
@@ -74,6 +89,8 @@ export default function BackgroundVideo({
           preload="auto"
           tabIndex={-1}
           onPlaying={() => setReady(true)}
+          onPause={keepPlaying}
+          onEnded={keepPlaying}
           style={{ objectPosition: position }}
           className={`absolute inset-0 size-full object-cover transition-opacity duration-1000 ${ready ? 'opacity-100' : 'opacity-0'}`}
         />

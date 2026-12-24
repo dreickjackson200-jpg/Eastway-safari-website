@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowRight } from 'lucide-react'
-import { plural, usd, useQuote } from '../lib/quote'
+import { packageLabel, plural, usd, useQuote } from '../lib/quote'
 
 /** Appears after the hero and steps aside while the quote console or footer is on screen. */
 export default function StickyBar() {
-  const { pkg, quote, guests, total } = useQuote()
+  const ctx = useQuote()
+  const { pkg, quote, guests, total } = ctx
   const [show, setShow] = useState(false)
 
   useEffect(() => {
@@ -38,14 +39,20 @@ export default function StickyBar() {
           <div className="flex items-center gap-4 rounded-2xl border border-teal/30 bg-obsidian/92 py-2 pr-2 pl-4 shadow-[0_20px_60px_-20px_rgb(0_245_160/0.4)] backdrop-blur-xl sm:pl-5">
             <span className="pulse-dot hidden sm:block" aria-hidden="true" />
             <div className="min-w-0 flex-1">
-              <div className="truncate text-sm font-semibold sm:text-base">{pkg.name}</div>
+              <div className="truncate text-sm font-semibold sm:text-base">{packageLabel(ctx)}</div>
               <div className="font-mono text-xs whitespace-nowrap text-mute">
                 {plural(quote.days, 'day')} · {plural(guests, 'guest')}
               </div>
             </div>
             <div className="text-right font-mono text-lg font-semibold tabular-nums text-amber sm:text-xl">
-              <span className="sr-only">Estimated total </span>
-              {usd(total)}
+              {pkg ? (
+                <>
+                  <span className="sr-only">Estimated total </span>
+                  {usd(total)}
+                </>
+              ) : (
+                <span className="text-sm text-mute">No estimate yet</span>
+              )}
             </div>
             <a href="#quote" className="btn btn-primary min-h-11! rounded-xl! px-4! text-sm! sm:px-5!">
               Book This

@@ -61,6 +61,7 @@ export type DestinationId =
   | 'manyara'
   | 'kilimanjaro'
   | 'arusha'
+  | 'zanzibar'
 
 export interface Photo {
   src: string
@@ -101,7 +102,7 @@ export const packages: TravelPackage[] = [
     name: 'Northern Circuit Private 4x4',
     style: 'Private 4x4',
     days: 6,
-    rate: 260,
+    rate: 299,
     route: ['Arusha', 'Tarangire', 'Serengeti', 'Ngorongoro', 'Arusha'],
     stops: ['tarangire', 'serengeti', 'ngorongoro'],
     summary: 'Your own vehicle and guide, with the pop-up roof open and no one else setting the pace.',
@@ -125,7 +126,7 @@ export const packages: TravelPackage[] = [
     name: 'Arusha National Park Day Trip',
     style: 'Day trip',
     days: 1,
-    rate: 190,
+    rate: 219,
     route: ['Arusha', 'Ngurdoto Crater', 'Momella Lakes', 'Arusha'],
     stops: ['arusha'],
     summary: 'A first game drive close to town, good for the day you land or the day before a climb.',
@@ -137,7 +138,7 @@ export const packages: TravelPackage[] = [
     name: 'Kilimanjaro Day Hike',
     style: 'Day trip',
     days: 1,
-    rate: 210,
+    rate: 242,
     route: ['Arusha', 'Marangu Gate', 'Mandara Hut', 'Arusha'],
     stops: ['kilimanjaro'],
     summary: 'Walk the rainforest zone to the first hut at about 2,700m and be back in Arusha by evening.',
@@ -149,7 +150,7 @@ export const packages: TravelPackage[] = [
     name: 'Crater & Baobab Camping Safari',
     style: 'Budget camping',
     days: 4,
-    rate: 175,
+    rate: 201,
     route: ['Arusha', 'Tarangire', 'Lake Manyara', 'Ngorongoro', 'Arusha'],
     stops: ['tarangire', 'manyara', 'ngorongoro'],
     summary: 'Tents, a camp cook and cold mornings on the crater rim. The parks are the same; the bed is simpler.',
@@ -166,7 +167,7 @@ export const packages: TravelPackage[] = [
     name: 'Tarangire & Ngorongoro Lodge Safari',
     style: 'Mid-range lodge',
     days: 3,
-    rate: 285,
+    rate: 328,
     route: ['Arusha', 'Tarangire', 'Karatu', 'Ngorongoro', 'Arusha'],
     stops: ['tarangire', 'ngorongoro'],
     summary: 'Elephants one day, the crater floor the next, and a hot shower between the two.',
@@ -182,7 +183,7 @@ export const packages: TravelPackage[] = [
     name: 'Serengeti & Manyara Lodge Safari',
     style: 'Mid-range lodge',
     days: 5,
-    rate: 310,
+    rate: 357,
     route: ['Arusha', 'Lake Manyara', 'Serengeti', 'Ngorongoro', 'Arusha'],
     stops: ['manyara', 'serengeti', 'ngorongoro'],
     summary: 'Two nights inside the Serengeti, with the long drive broken at Lake Manyara.',
@@ -200,7 +201,7 @@ export const packages: TravelPackage[] = [
     name: 'Serengeti Signature Safari',
     style: 'Luxury',
     days: 8,
-    rate: 620,
+    rate: 713,
     route: ['Arusha', 'Tarangire', 'Ngorongoro', 'Serengeti', 'Arusha'],
     stops: ['tarangire', 'ngorongoro', 'serengeti'],
     summary: 'Small tented camps, unhurried mornings and enough days to wait for the cats.',
@@ -221,7 +222,7 @@ export const packages: TravelPackage[] = [
     name: 'Kilimanjaro Summit & Safari',
     style: 'Kilimanjaro combo',
     days: 10,
-    rate: 340,
+    rate: 391,
     route: ['Arusha', 'Machame Gate', 'Uhuru Peak', 'Tarangire', 'Ngorongoro'],
     stops: ['kilimanjaro', 'tarangire', 'ngorongoro'],
     summary: 'Seven days on the Machame route, then three days sitting down while the wildlife does the walking.',
@@ -243,6 +244,24 @@ export const packages: TravelPackage[] = [
       position: '50% 55%',
     },
     eastway: true,
+  },
+  {
+    id: 'zanzibar-beach',
+    name: 'Zanzibar Spice & Beach Escape',
+    style: 'Mid-range lodge',
+    days: 5,
+    rate: 265,
+    route: ['Arusha', 'Stone Town', 'Jozani Forest', 'Nungwi', 'Arusha'],
+    stops: ['zanzibar'],
+    summary: 'Short hop from Arusha to the coast: old Stone Town lanes, a spice farm, then warm water and slow days on the beach.',
+    itinerary: [
+      'Morning flight from Arusha to Zanzibar, check in to Stone Town and walk the old town at sunset.',
+      'Guided Stone Town tour, then a spice farm visit with lunch.',
+      'Jozani Forest for red colobus monkeys, then on to the beach at Nungwi.',
+      'Free beach day, with an optional dhow trip or snorkelling at Mnemba.',
+      'Transfer to the airport and fly back to Arusha.',
+    ],
+    photo: stock('zanzibar', 'White sand beach and turquoise water on Zanzibar'),
   },
 ]
 
@@ -303,6 +322,14 @@ export const destinations: Destination[] = [
     coords: '3.37°S 36.68°E',
     text: 'Airport pickups and hotel runs at either end of the trip, whatever time you land.',
     photo: stock('jro-plane', 'Aircraft being marshalled on the apron at Kilimanjaro International Airport'),
+  },
+  {
+    id: 'zanzibar',
+    name: 'Zanzibar',
+    tag: '1H FLIGHT FROM ARUSHA',
+    coords: '6.16°S 39.20°E',
+    text: 'Stone Town lanes, spice farms and white-sand beaches. A slow finish after the dust of the parks.',
+    photo: stock('zanzibar', 'White sand beach and turquoise water on Zanzibar'),
   },
 ]
 

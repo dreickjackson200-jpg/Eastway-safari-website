@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Menu, X } from 'lucide-react'
-import { LogoMark } from './Logo'
+import { LogoFull } from './Logo'
 
 const links = [
   ['Packages', '#packages'],
@@ -14,28 +14,42 @@ export default function Header() {
   const [open, setOpen] = useState(false)
 
   useEffect(() => {
-    const onScroll = () => setSolid(scrollY > 40)
+    const onScroll = () => setSolid(window.scrollY > 40)
     onScroll()
-    addEventListener('scroll', onScroll, { passive: true })
-    return () => removeEventListener('scroll', onScroll)
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
   useEffect(() => {
     if (!open) return
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
-    addEventListener('keydown', onKey)
-    return () => removeEventListener('keydown', onKey)
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
   }, [open])
 
   return (
-    <header className={`fixed inset-x-0 top-0 z-40 transition-colors duration-300 ${solid || open ? 'border-b border-white/10 bg-obsidian/80 backdrop-blur-xl' : 'border-b border-transparent'}`}>
+    <header
+      className={`fixed inset-x-0 top-0 z-40 transition-colors duration-300 ${
+        solid || open
+          ? 'border-b border-white/10 bg-obsidian/80 backdrop-blur-xl'
+          : 'border-b border-transparent'
+      }`}
+    >
       <div className="mx-auto flex h-18 max-w-7xl items-center justify-between gap-6 px-5 sm:px-8">
-        <a href="#top" className="ew-logo-wrap flex items-center gap-3" aria-label="Safaris by Eastway Adventures, back to top">
-          <LogoMark className="h-9 w-auto" />
+        <a
+          href="#top"
+          className="ew-logo-wrap flex items-center gap-3"
+          aria-label="Safaris by Eastway Adventures, back to top"
+        >
+          <LogoFull className="h-10 w-auto" />
         </a>
         <nav aria-label="Main" className="hidden items-center gap-8 md:flex">
           {links.map(([label, href]) => (
-            <a key={href} href={href} className="py-3 text-[0.95rem] font-medium text-ink/85 transition-colors hover:text-teal">
+            <a
+              key={href}
+              href={href}
+              className="py-3 text-[0.95rem] font-medium text-ink/85 transition-colors hover:text-teal"
+            >
               {label}
             </a>
           ))}
@@ -55,9 +69,18 @@ export default function Header() {
         </button>
       </div>
       {open && (
-        <nav id="mobile-nav" aria-label="Main" className="border-t border-white/10 px-5 pt-2 pb-6 md:hidden">
+        <nav
+          id="mobile-nav"
+          aria-label="Main"
+          className="border-t border-white/10 px-5 pt-2 pb-6 md:hidden"
+        >
           {[...links, ['Build a Quote', '#quote']].map(([label, href]) => (
-            <a key={href} href={href} onClick={() => setOpen(false)} className="block border-b border-white/10 py-4 font-display text-2xl tracking-tight">
+            <a
+              key={href}
+              href={href}
+              onClick={() => setOpen(false)}
+              className="block border-b border-white/10 py-4 font-display text-2xl tracking-tight"
+            >
               {label}
             </a>
           ))}

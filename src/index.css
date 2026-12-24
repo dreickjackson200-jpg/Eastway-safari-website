@@ -247,13 +247,13 @@ dialog::backdrop { background: rgb(5 10 9 / 0.9); backdrop-filter: blur(10px); }
   opacity: 0;
   animation:
     ewRayIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards,
-    ewRayPulse 4.8s ease-in-out 1.2s infinite;
+    ewRayPulse 3s ease-in-out 1.2s infinite;
 }
 .ew-ray:nth-child(1) { animation-delay: 0.25s, 1.2s; }
-.ew-ray:nth-child(2) { animation-delay: 0.32s, 1.35s; }
-.ew-ray:nth-child(3) { animation-delay: 0.39s, 1.5s; }
-.ew-ray:nth-child(4) { animation-delay: 0.46s, 1.65s; }
-.ew-ray:nth-child(5) { animation-delay: 0.53s, 1.8s; }
+.ew-ray:nth-child(2) { animation-delay: 0.32s, 1.32s; }
+.ew-ray:nth-child(3) { animation-delay: 0.39s, 1.44s; }
+.ew-ray:nth-child(4) { animation-delay: 0.46s, 1.56s; }
+.ew-ray:nth-child(5) { animation-delay: 0.53s, 1.68s; }
 .ew-tree-stroke {
   stroke-dasharray: 520;
   stroke-dashoffset: 520;
@@ -291,8 +291,8 @@ dialog::backdrop { background: rgb(5 10 9 / 0.9); backdrop-filter: blur(10px); }
   100% { transform: scale(1); opacity: 1; }
 }
 @keyframes ewRayPulse {
-  0%, 100% { transform: scale(1); opacity: 0.92; }
-  50% { transform: scale(1.07); opacity: 1; }
+  0%, 72%, 100% { transform: scale(1); opacity: 0.92; }
+  84% { transform: scale(1.07); opacity: 1; }
 }
 @keyframes ewDraw {
   to { stroke-dashoffset: 0; }

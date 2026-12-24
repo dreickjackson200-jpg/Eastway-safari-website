@@ -1,5 +1,5 @@
 import { createContext, useContext, useMemo, useState, type ReactNode } from 'react'
-import { addOns, company, packages, type AddOnId, type Style, type Tent } from '../data/content'
+import { addOns, company, packages, parks, type AddOnId, type ParkId, type Style, type Tent } from '../data/content'
 
 export interface Quote {
   packageId: string
@@ -11,6 +11,7 @@ export interface Quote {
   childAges: string
   tent: Tent
   addOns: AddOnId[]
+  parks: ParkId[]
   flight: string
   name: string
   email: string
@@ -19,17 +20,20 @@ export interface Quote {
   notes: string
 }
 
-const first = packages[0]
+/** Package selector value for a fully custom trip, priced by hand in the reply. */
+export const CUSTOM_PACKAGE = 'custom'
+
 const initial: Quote = {
-  packageId: first.id,
+  packageId: '',
   startDate: '',
   flexible: false,
-  days: first.days,
+  days: 1,
   adults: 2,
   children: 0,
   childAges: '',
   tent: 'Double',
   addOns: [],
+  parks: [],
   flight: '',
   name: '',
   email: '',
@@ -42,13 +46,15 @@ export const LIMITS = { days: [1, 30], adults: [1, 20], children: [0, 12] } as c
 
 function useQuoteState() {
   const [quote, setQuote] = useState<Quote>(initial)
-  const pkg = packages.find((p) => p.id === quote.packageId) ?? first
+  const pkg = packages.find((p) => p.id === quote.packageId) ?? null
+  const isCustom = quote.packageId === CUSTOM_PACKAGE
   const guests = quote.adults + quote.children
-  const total = pkg.rate * quote.days * guests
+  const total = pkg ? pkg.rate * quote.days * guests : 0
 
   const actions = useMemo(() => {
     const set = <K extends keyof Quote>(key: K, value: Quote[K]) => setQuote((q) => ({ ...q, [key]: value }))
     const selectPackage = (id: string) => {
+      if (id === CUSTOM_PACKAGE) return setQuote((q) => ({ ...q, packageId: id }))
       const next = packages.find((p) => p.id === id)
       if (next) setQuote((q) => ({ ...q, packageId: id, days: next.days }))
     }
@@ -64,10 +70,15 @@ function useQuoteState() {
         ...q,
         addOns: q.addOns.includes(id) ? q.addOns.filter((a) => a !== id) : [...q.addOns, id],
       }))
-    return { set, selectPackage, selectStyle, toggleAddOn, reset: () => setQuote(initial) }
+    const togglePark = (id: ParkId) =>
+      setQuote((q) => ({
+        ...q,
+        parks: q.parks.includes(id) ? q.parks.filter((p) => p !== id) : [...q.parks, id],
+      }))
+    return { set, selectPackage, selectStyle, toggleAddOn, togglePark, reset: () => setQuote(initial) }
   }, [])
 
-  return { quote, pkg, guests, total, ...actions }
+  return { quote, pkg, isCustom, guests, total, ...actions }
 }
 
 type QuoteContext = ReturnType<typeof useQuoteState>
@@ -92,14 +103,19 @@ export const formatDate = (iso: string) =>
     : ''
 
 export const addOnNames = (ids: AddOnId[]) => addOns.filter((a) => ids.includes(a.id)).map((a) => a.name)
+export const parkNames = (ids: ParkId[]) => parks.filter((p) => ids.includes(p.id)).map((p) => p.name)
 
 export function whatsappLink(message = 'Hello Eastway, I would like to ask about a trip.') {
   return `https://wa.me/${company.whatsapp}?text=${encodeURIComponent(message)}`
 }
 
-export function quoteMessage({ quote, pkg, total }: Pick<QuoteContext, 'quote' | 'pkg' | 'total'>) {
+export const packageLabel = ({ pkg, isCustom }: Pick<QuoteContext, 'pkg' | 'isCustom'>) =>
+  pkg ? pkg.name : isCustom ? 'Custom trip' : 'No package selected'
+
+export function quoteMessage({ quote, pkg, isCustom, total }: Pick<QuoteContext, 'quote' | 'pkg' | 'isCustom' | 'total'>) {
   const lines: [string, string][] = [
-    ['Package', `${pkg.name} (${pkg.style})`],
+    ['Package', pkg ? `${pkg.name} (${pkg.style})` : packageLabel({ pkg, isCustom })],
+    ['Custom parks', parkNames(quote.parks).join(', ')],
     ['Start date', `${formatDate(quote.startDate) || 'Not decided'}${quote.flexible ? ', flexible' : ''}`],
     ['Days', String(quote.days)],
     ['Adults', String(quote.adults)],
@@ -112,7 +128,7 @@ export function quoteMessage({ quote, pkg, total }: Pick<QuoteContext, 'quote' |
     ['WhatsApp', quote.whatsapp],
     ['Country', quote.country],
     ['Notes', quote.notes],
-    ['Website estimate', `${usd(total)} (${usd(pkg.rate)} per guest per day, add-ons not included)`],
+    ['Website estimate', pkg ? `${usd(total)} (${usd(pkg.rate)} per guest per day, add-ons not included)` : 'Priced in your reply'],
   ]
   return ['Hello Eastway, I would like to book a trip.', '', ...lines.filter(([, v]) => v.trim()).map(([k, v]) => `${k}: ${v}`)].join('\n')
 }

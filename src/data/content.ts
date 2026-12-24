@@ -15,6 +15,14 @@ export const company = {
   phone: '+255 743 640 285',
   phoneHref: 'tel:+255743640285',
   whatsapp: '255743640285',
+  /** Draft motto and hero copy. Confirm the wording with the owner. */
+  motto: 'Your way, the EastWay.',
+  catchphrase: 'Sunrise starts in the east.',
+  intro:
+    'Safaris by Eastway Adventures is a locally run Arusha outfitter for private 4x4 safaris, day trips and Kilimanjaro climbs. Our motto is simple: your way, the EastWay. You set the pace, and the same small team plans, drives and guides every kilometre with you.',
+  lovedIt: 'We have driven the Serengeti and the Ngorongoro Crater ourselves, and we loved every minute.',
+  getYourGuideUrl: 'https://www.getyourguide.com/s/?q=Eastway%20Adventures%20Arusha',
+  tripadvisorUrl: 'https://www.tripadvisor.com/Search?q=Eastway%20Adventures%20Arusha',
 }
 
 export const offerings = [
@@ -53,6 +61,7 @@ export type DestinationId =
   | 'manyara'
   | 'kilimanjaro'
   | 'arusha'
+  | 'zanzibar'
 
 export interface Photo {
   src: string
@@ -79,6 +88,10 @@ export interface TravelPackage {
   route: string[]
   stops: DestinationId[]
   summary: string
+  /** One short line per day. Drafts, like the routes and rates. */
+  itinerary: string[]
+  /** GetYourGuide listing for this package. Falls back to company.getYourGuideUrl. */
+  getYourGuideUrl?: string
   photo: Photo
   eastway?: boolean
 }
@@ -89,10 +102,18 @@ export const packages: TravelPackage[] = [
     name: 'Northern Circuit Private 4x4',
     style: 'Private 4x4',
     days: 6,
-    rate: 260,
+    rate: 299,
     route: ['Arusha', 'Tarangire', 'Serengeti', 'Ngorongoro', 'Arusha'],
     stops: ['tarangire', 'serengeti', 'ngorongoro'],
     summary: 'Your own vehicle and guide, with the pop-up roof open and no one else setting the pace.',
+    itinerary: [
+      'Arusha to Tarangire for an afternoon with the elephants.',
+      'Through the highlands to the central Serengeti.',
+      'Full day in the Serengeti, out early for the cats.',
+      'Northern or western Serengeti, depending on the herds.',
+      'Back across the plains to the Ngorongoro rim.',
+      'Morning on the crater floor, then the drive to Arusha.',
+    ],
     photo: {
       src: '/media/eastway/team-4x4-card.webp',
       alt: 'Three people beside an EastWay safari 4x4 with branded spare wheel covers',
@@ -105,10 +126,11 @@ export const packages: TravelPackage[] = [
     name: 'Arusha National Park Day Trip',
     style: 'Day trip',
     days: 1,
-    rate: 190,
+    rate: 219,
     route: ['Arusha', 'Ngurdoto Crater', 'Momella Lakes', 'Arusha'],
     stops: ['arusha'],
     summary: 'A first game drive close to town, good for the day you land or the day before a climb.',
+    itinerary: ['Ngurdoto Crater viewpoints, Momella Lakes and a picnic lunch, back in Arusha by evening.'],
     photo: stock('arusha-np', 'Green clearing and acacia trees in Arusha National Park'),
   },
   {
@@ -116,10 +138,11 @@ export const packages: TravelPackage[] = [
     name: 'Kilimanjaro Day Hike',
     style: 'Day trip',
     days: 1,
-    rate: 210,
+    rate: 242,
     route: ['Arusha', 'Marangu Gate', 'Mandara Hut', 'Arusha'],
     stops: ['kilimanjaro'],
     summary: 'Walk the rainforest zone to the first hut at about 2,700m and be back in Arusha by evening.',
+    itinerary: ['Early drive to Marangu Gate, rainforest walk to Mandara Hut, lunch, descend and return.'],
     photo: stock('kili-moorland', 'Snow-covered Kibo seen from the Marangu route', '60% 40%'),
   },
   {
@@ -127,10 +150,16 @@ export const packages: TravelPackage[] = [
     name: 'Crater & Baobab Camping Safari',
     style: 'Budget camping',
     days: 4,
-    rate: 175,
+    rate: 201,
     route: ['Arusha', 'Tarangire', 'Lake Manyara', 'Ngorongoro', 'Arusha'],
     stops: ['tarangire', 'manyara', 'ngorongoro'],
     summary: 'Tents, a camp cook and cold mornings on the crater rim. The parks are the same; the bed is simpler.',
+    itinerary: [
+      'Arusha to Tarangire, game drive, camp near the park.',
+      'Lake Manyara forest and lakeshore, camp in Karatu.',
+      'Down into Ngorongoro Crater for the day, camp on the rim.',
+      'Slow morning, then back to Arusha.',
+    ],
     photo: stock('simba-camp', 'Tents pitched under a large fig tree on the Ngorongoro rim', '50% 60%'),
   },
   {
@@ -138,10 +167,15 @@ export const packages: TravelPackage[] = [
     name: 'Tarangire & Ngorongoro Lodge Safari',
     style: 'Mid-range lodge',
     days: 3,
-    rate: 285,
+    rate: 328,
     route: ['Arusha', 'Tarangire', 'Karatu', 'Ngorongoro', 'Arusha'],
     stops: ['tarangire', 'ngorongoro'],
     summary: 'Elephants one day, the crater floor the next, and a hot shower between the two.',
+    itinerary: [
+      'Arusha to Tarangire, full afternoon drive.',
+      'Up to Karatu, evening at the lodge.',
+      'Ngorongoro Crater floor, then back to Arusha.',
+    ],
     photo: stock('tarangire-crossing', 'Elephant family crossing a track in Tarangire National Park'),
   },
   {
@@ -149,10 +183,17 @@ export const packages: TravelPackage[] = [
     name: 'Serengeti & Manyara Lodge Safari',
     style: 'Mid-range lodge',
     days: 5,
-    rate: 310,
+    rate: 357,
     route: ['Arusha', 'Lake Manyara', 'Serengeti', 'Ngorongoro', 'Arusha'],
     stops: ['manyara', 'serengeti', 'ngorongoro'],
     summary: 'Two nights inside the Serengeti, with the long drive broken at Lake Manyara.',
+    itinerary: [
+      'Arusha to Lake Manyara, game drive along the lake.',
+      'Over the highlands into the Serengeti.',
+      'Full day in the Serengeti.',
+      'Morning drive, then back to the Ngorongoro rim.',
+      'Ngorongoro Crater floor, then Arusha.',
+    ],
     photo: stock('serengeti-acacia', 'Lone acacia in golden Serengeti grass under storm clouds', '40% 60%'),
   },
   {
@@ -160,10 +201,20 @@ export const packages: TravelPackage[] = [
     name: 'Serengeti Signature Safari',
     style: 'Luxury',
     days: 8,
-    rate: 620,
+    rate: 713,
     route: ['Arusha', 'Tarangire', 'Ngorongoro', 'Serengeti', 'Arusha'],
     stops: ['tarangire', 'ngorongoro', 'serengeti'],
     summary: 'Small tented camps, unhurried mornings and enough days to wait for the cats.',
+    itinerary: [
+      'Arusha to Tarangire, sundowner at camp.',
+      'Full day in Tarangire.',
+      'To the Ngorongoro highlands.',
+      'Ngorongoro Crater floor.',
+      'Into the central Serengeti.',
+      'Serengeti, optional sunrise balloon.',
+      'Serengeti, a long day out with the cats.',
+      'Fly or drive back to Arusha.',
+    ],
     photo: stock('lion-rock', 'Male lion resting on a rock in the Serengeti', '50% 30%'),
   },
   {
@@ -171,16 +222,46 @@ export const packages: TravelPackage[] = [
     name: 'Kilimanjaro Summit & Safari',
     style: 'Kilimanjaro combo',
     days: 10,
-    rate: 340,
+    rate: 391,
     route: ['Arusha', 'Machame Gate', 'Uhuru Peak', 'Tarangire', 'Ngorongoro'],
     stops: ['kilimanjaro', 'tarangire', 'ngorongoro'],
     summary: 'Seven days on the Machame route, then three days sitting down while the wildlife does the walking.',
+    itinerary: [
+      'Machame Gate to Machame Camp through rainforest.',
+      'Up to Shira Camp on the plateau.',
+      'Lava Tower for altitude, down to Barranco Camp.',
+      'Barranco Wall to Karanga Camp.',
+      'Karanga to Barafu base camp.',
+      'Night start, Uhuru Peak at sunrise, descend to Mweka.',
+      'Down to Mweka Gate, rest in Arusha.',
+      'Arusha to Tarangire.',
+      'To Karatu and the Ngorongoro highlands.',
+      'Ngorongoro Crater floor, then Arusha.',
+    ],
     photo: {
       src: '/media/eastway/summit-card.webp',
       alt: 'Climbers holding an EastWay Adventures banner at the Uhuru Peak sign, 5,895m',
       position: '50% 55%',
     },
     eastway: true,
+  },
+  {
+    id: 'zanzibar-beach',
+    name: 'Zanzibar Spice & Beach Escape',
+    style: 'Mid-range lodge',
+    days: 5,
+    rate: 265,
+    route: ['Arusha', 'Stone Town', 'Jozani Forest', 'Nungwi', 'Arusha'],
+    stops: ['zanzibar'],
+    summary: 'Short hop from Arusha to the coast: old Stone Town lanes, a spice farm, then warm water and slow days on the beach.',
+    itinerary: [
+      'Morning flight from Arusha to Zanzibar, check in to Stone Town and walk the old town at sunset.',
+      'Guided Stone Town tour, then a spice farm visit with lunch.',
+      'Jozani Forest for red colobus monkeys, then on to the beach at Nungwi.',
+      'Free beach day, with an optional dhow trip or snorkelling at Mnemba.',
+      'Transfer to the airport and fly back to Arusha.',
+    ],
+    photo: stock('zanzibar', 'White sand beach and turquoise water on Zanzibar'),
   },
 ]
 
@@ -241,6 +322,14 @@ export const destinations: Destination[] = [
     coords: '3.37°S 36.68°E',
     text: 'Airport pickups and hotel runs at either end of the trip, whatever time you land.',
     photo: stock('jro-plane', 'Aircraft being marshalled on the apron at Kilimanjaro International Airport'),
+  },
+  {
+    id: 'zanzibar',
+    name: 'Zanzibar',
+    tag: '1H FLIGHT FROM ARUSHA',
+    coords: '6.16°S 39.20°E',
+    text: 'Stone Town lanes, spice farms and white-sand beaches. A slow finish after the dust of the parks.',
+    photo: stock('zanzibar', 'White sand beach and turquoise water on Zanzibar'),
   },
 ]
 
@@ -383,13 +472,44 @@ export interface Review {
   name: string
   trip: string
   from?: string
+  /** Placeholder copy, labelled on the page. Remove once real reviews are added. */
+  sample?: boolean
 }
 
 /**
- * Real guest reviews go here. None were in the supplied files, so the list is empty and the
- * reviews section stays hidden. It appears as soon as there is one entry.
+ * Guest reviews. The three below are SAMPLE placeholders requested by the owner and are
+ * labelled as such on the page. Replace them with real reviews and drop `sample`.
  */
-export const reviews: Review[] = []
+export const reviews: Review[] = [
+  {
+    quote: 'Our guide spotted a leopard in a sausage tree we had driven straight past. The pop-up roof stayed open all week.',
+    name: 'Sample guest',
+    trip: 'Northern Circuit Private 4x4',
+    sample: true,
+  },
+  {
+    quote: 'Camping on the crater rim was cold and completely worth it. The camp cook made the best breakfast of the trip.',
+    name: 'Sample guest',
+    trip: 'Crater & Baobab Camping Safari',
+    sample: true,
+  },
+  {
+    quote: 'They planned the climb and the safari as one trip, so after Uhuru Peak all we had to do was sit and watch.',
+    name: 'Sample guest',
+    trip: 'Kilimanjaro Summit & Safari',
+    sample: true,
+  },
+]
+
+export const parks = [
+  { id: 'serengeti', name: 'Serengeti' },
+  { id: 'ngorongoro', name: 'Ngorongoro Crater' },
+  { id: 'tarangire', name: 'Tarangire' },
+  { id: 'manyara', name: 'Lake Manyara' },
+  { id: 'arusha', name: 'Arusha National Park' },
+  { id: 'kilimanjaro', name: 'Kilimanjaro / custom' },
+] as const
+export type ParkId = (typeof parks)[number]['id']
 
 export const addOns = [
   { id: 'transfer', name: 'Airport transfer', detail: 'JRO or ARK, any arrival time' },

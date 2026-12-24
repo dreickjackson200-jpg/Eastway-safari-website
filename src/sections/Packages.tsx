@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowRight, Check, X } from 'lucide-react'
+import { ArrowRight, Check, ChevronDown, ExternalLink, X } from 'lucide-react'
 import { EastwayStamp, Img, SectionHead } from '../components/ui'
-import { RATES_ARE_DRAFT, destinations, packages, styleLabel, styles, type DestinationId, type Style, type TravelPackage } from '../data/content'
+import { RATES_ARE_DRAFT, company, destinations, packages, styleLabel, styles, type DestinationId, type Style, type TravelPackage } from '../data/content'
 import { plural, usd, useQuote } from '../lib/quote'
 
 function Card({ pkg }: { pkg: TravelPackage }) {
@@ -31,6 +31,20 @@ function Card({ pkg }: { pkg: TravelPackage }) {
           ))}
         </p>
         <p className="mt-3 text-[0.95rem] leading-relaxed text-mute">{pkg.summary}</p>
+        <details className="group/it mt-4 rounded-xl border border-white/12 bg-obsidian/40">
+          <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-sm font-semibold [&::-webkit-details-marker]:hidden">
+            Day-by-day itinerary
+            <ChevronDown size={16} className="text-mute transition-transform group-open/it:rotate-180" aria-hidden="true" />
+          </summary>
+          <ol className="grid gap-2 px-4 pb-4 text-sm leading-relaxed text-mute">
+            {pkg.itinerary.map((day, n) => (
+              <li key={n} className="flex gap-3">
+                <span className="w-12 flex-none font-mono text-xs leading-6 text-teal">Day {n + 1}</span>
+                <span>{day}</span>
+              </li>
+            ))}
+          </ol>
+        </details>
         <div className="mt-auto pt-6">
           <p className="font-mono">
             <span className="text-3xl font-bold tracking-tight text-amber">{usd(pkg.rate)}</span>
@@ -54,6 +68,29 @@ function Card({ pkg }: { pkg: TravelPackage }) {
           </a>
         </div>
       </div>
+    </article>
+  )
+}
+
+function GetYourGuideCard() {
+  return (
+    <article className="glass lift flex h-full flex-col justify-between gap-6 rounded-2xl p-6">
+      <div>
+        <span className="badge glass-deep">GetYourGuide</span>
+        <h3 className="mt-5 text-2xl leading-tight text-balance">{"Not found what you're looking for? Book from GetYourGuide"}</h3>
+        <p className="mt-3 text-[0.95rem] leading-relaxed text-mute">
+          Browse our tours and day trips on GetYourGuide and book them there.
+        </p>
+      </div>
+      <a
+        href={company.getYourGuideUrl}
+        target="_blank"
+        rel="noreferrer"
+        aria-label="Book from GetYourGuide (opens in a new tab)"
+        className="btn btn-light w-full"
+      >
+        Book from GetYourGuide <ExternalLink size={16} aria-hidden="true" />
+      </a>
     </article>
   )
 }
@@ -106,6 +143,9 @@ export default function Packages({ stop, clearStop }: { stop: DestinationId | nu
               <Card pkg={pkg} />
             </motion.li>
           ))}
+          <motion.li key="getyourguide" layout transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}>
+            <GetYourGuideCard />
+          </motion.li>
         </AnimatePresence>
       </ul>
     </section>

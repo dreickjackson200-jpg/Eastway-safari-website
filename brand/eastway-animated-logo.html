@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Safaris by EastWay Adventures — Animated Logo</title>
+  <style>
+    :root {
+      --ew-ink: #1e1c1a;
+      --ew-sun: #df7a24;
+      --ew-bg: #f7f4ee;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: var(--ew-bg);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    .ew-logo-wrap {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 28px 36px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(8px);
+      cursor: pointer;
+    }
+
+    /* Dark/hero overlay variant */
+    .ew-logo-wrap--dark {
+      background: #141312;
+      --ew-ink: #f6f2ea;
+    }
+
+    .ew-logo {
+      width: 310px;
+      height: auto;
+      overflow: visible;
+    }
+
+    /* Sun rise */
+    .ew-sun-disc {
+      transform-box: fill-box;
+      transform-origin: center bottom;
+      animation: ewSunRise 1s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    /* Symmetrical rays fan out & breathe */
+    .ew-ray {
+      transform-box: fill-box;
+      transform-origin: center;
+      opacity: 0;
+      animation:
+        ewRayIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards,
+        ewRayPulse 4.8s ease-in-out 1.2s infinite;
+    }
+
+    .ew-ray:nth-child(1) { animation-delay: 0.25s, 1.20s; }
+    .ew-ray:nth-child(2) { animation-delay: 0.32s, 1.35s; }
+    .ew-ray:nth-child(3) { animation-delay: 0.39s, 1.50s; }
+    .ew-ray:nth-child(4) { animation-delay: 0.46s, 1.65s; }
+    .ew-ray:nth-child(5) { animation-delay: 0.53s, 1.80s; }
+
+    /* Acacia ink-draw */
+    .ew-tree-stroke {
+      stroke-dasharray: 520;
+      stroke-dashoffset: 520;
+      animation: ewDraw 1.2s cubic-bezier(0.22, 1, 0.36, 1) 0.1s forwards;
+    }
+
+    .ew-horizon {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: ewScaleX 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.05s both;
+    }
+
+    /* Word-by-word reveal sequence */
+    .ew-word {
+      opacity: 0;
+      transform: translateY(8px);
+      animation: ewWordIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .ew-word-1 { animation-delay: 0.55s; } /* SAFARIS */
+    .ew-word-2 { animation-delay: 0.78s; } /* BY */
+    .ew-word-3 { animation-delay: 1.00s; } /* East */
+    .ew-word-4 { animation-delay: 1.18s; } /* Way */
+    .ew-word-5 { animation-delay: 1.42s; } /* ADVENTURES */
+
+    /* Side dashes slide in with the bottom word */
+    .ew-dash {
+      opacity: 0;
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: ewScaleX 0.45s cubic-bezier(0.22, 1, 0.36, 1) 1.52s forwards;
+    }
+
+    .ew-logo-wrap:hover .ew-sun-disc {
+      transform: translateY(-2px) scale(1.03);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes ewSunRise {
+      0% { transform: translateY(14px) scale(0.9); opacity: 0; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    @keyframes ewRayIn {
+      0% { transform: scale(0.55); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes ewRayPulse {
+      0%, 100% { transform: scale(1); opacity: 0.92; }
+      50% { transform: scale(1.07); opacity: 1; }
+    }
+
+    @keyframes ewDraw {
+      to { stroke-dashoffset: 0; }
+    }
+
+    @keyframes ewScaleX {
+      0% { transform: scaleX(0); opacity: 0; }
+      100% { transform: scaleX(1); opacity: 1; }
+    }
+
+    @keyframes ewWordIn {
+      0% { opacity: 0; transform: translateY(8px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .ew-sun-disc, .ew-ray, .ew-tree-stroke, .ew-horizon, .ew-word, .ew-dash {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+        stroke-dashoffset: 0 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="ew-logo-wrap" title="Safaris by EastWay Adventures">
+    <svg class="ew-logo" viewBox="0 0 380 200" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Safaris by EastWay Adventures">
+      <!-- Symmetrical, rounded Sun Rays -->
+      <g class="ew-rays" fill="var(--ew-sun)">
+        <rect class="ew-ray" x="125" y="75" width="22" height="7" rx="3.5" transform="rotate(-22 136 78.5)" />
+        <rect class="ew-ray" x="146" y="45" width="22" height="7" rx="3.5" transform="rotate(-50 157 48.5)" />
+        <rect class="ew-ray" x="186.5" y="29" width="7" height="22" rx="3.5" />
+        <rect class="ew-ray" x="212" y="45" width="22" height="7" rx="3.5" transform="rotate(50 223 48.5)" />
+        <rect class="ew-ray" x="233" y="75" width="22" height="7" rx="3.5" transform="rotate(22 244 78.5)" />
+      </g>
+
+      <!-- Rising Sun Disc -->
+      <defs>
+        <clipPath id="ew-horizon-clip">
+          <rect x="120" y="28" width="140" height="69" />
+        </clipPath>
+      </defs>
+      <g clip-path="url(#ew-horizon-clip)">
+        <circle class="ew-sun-disc" cx="190" cy="96" r="24" fill="var(--ew-sun)" />
+      </g>
+
+      <!-- Clean Horizon Line -->
+      <rect class="ew-horizon" x="146" y="95" width="88" height="4" rx="2" fill="var(--ew-ink)" />
+
+      <!-- Smooth Acacia Tree Silhouette -->
+      <g class="ew-tree-stroke" stroke="var(--ew-ink)" stroke-linecap="round" stroke-linejoin="round" fill="none">
+        <path stroke-width="4.5" d="M188 96 C187 83, 183 72, 172 63" />
+        <path stroke-width="3" d="M183 79 C188 73, 195 69, 205 66" />
+        <path stroke-width="4" d="M134 62 C141 53, 156 49, 174 49 C184 49, 194 48, 206 50 C224 52, 239 56, 246 62 C231 65, 210 66, 188 66 C168 66, 148 65, 134 62 Z" />
+        <path stroke-width="2.5" d="M154 50 C166 40, 184 37, 202 41 C211 43, 219 46, 225 51" />
+      </g>
+
+      <!-- Line 1: SAFARIS BY (word by word) -->
+      <text x="190" y="121" text-anchor="middle" font-size="12" font-weight="700" letter-spacing="2.8">
+        <tspan class="ew-word ew-word-1" fill="var(--ew-sun)">SAFARIS</tspan>
+        <tspan fill="var(--ew-sun)"> </tspan>
+        <tspan class="ew-word ew-word-2" fill="var(--ew-ink)">BY</tspan>
+      </text>
+
+      <!-- Line 2: EastWay (split reveal) -->
+      <text x="190" y="156" text-anchor="middle" font-size="38" font-weight="800" letter-spacing="-0.6">
+        <tspan class="ew-word ew-word-3" fill="var(--ew-ink)">East</tspan><tspan class="ew-word ew-word-4" fill="var(--ew-sun)">Way</tspan>
+      </text>
+
+      <!-- Line 3: ADVENTURES with clean flanking dashes -->
+      <line class="ew-dash" x1="68" y1="174.5" x2="98" y2="174.5" stroke="var(--ew-ink)" stroke-width="3" stroke-linecap="round" />
+      <text x="190" y="179" text-anchor="middle" font-size="13" font-weight="700" letter-spacing="3.2">
+        <tspan class="ew-word ew-word-5" fill="var(--ew-sun)">ADVENTURES</tspan>
+      </text>
+      <line class="ew-dash" x1="282" y1="174.5" x2="312" y2="174.5" stroke="var(--ew-ink)" stroke-width="3" stroke-linecap="round" />
+    </svg>
+  </div>
+</body>
+</html>

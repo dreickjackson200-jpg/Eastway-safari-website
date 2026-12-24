@@ -1,0 +1,71 @@
+import { useEffect, useState } from 'react'
+import { Menu, X } from 'lucide-react'
+import { LogoMark } from './Logo'
+
+const links = [
+  ['Packages', '#packages'],
+  ['Destinations', '#destinations'],
+  ['Gallery', '#gallery'],
+  ['Guides', '#guides'],
+]
+
+export default function Header() {
+  const [solid, setSolid] = useState(false)
+  const [open, setOpen] = useState(false)
+
+  useEffect(() => {
+    const onScroll = () => setSolid(scrollY > 40)
+    onScroll()
+    addEventListener('scroll', onScroll, { passive: true })
+    return () => removeEventListener('scroll', onScroll)
+  }, [])
+
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    addEventListener('keydown', onKey)
+    return () => removeEventListener('keydown', onKey)
+  }, [open])
+
+  return (
+    <header className={`fixed inset-x-0 top-0 z-40 transition-colors duration-300 ${solid || open ? 'border-b border-white/10 bg-obsidian/80 backdrop-blur-xl' : 'border-b border-transparent'}`}>
+      <div className="mx-auto flex h-18 max-w-7xl items-center justify-between gap-6 px-5 sm:px-8">
+        <a href="#top" className="flex items-center gap-3" aria-label="Safaris by Eastway Adventures, back to top">
+          <LogoMark className="h-9 w-auto" />
+          <span className="font-display text-xl font-bold tracking-tight">
+            East<span className="text-[#ee8a34]">Way</span>
+          </span>
+        </a>
+        <nav aria-label="Main" className="hidden items-center gap-8 md:flex">
+          {links.map(([label, href]) => (
+            <a key={href} href={href} className="py-3 text-[0.95rem] font-medium text-ink/85 transition-colors hover:text-teal">
+              {label}
+            </a>
+          ))}
+          <a href="#quote" className="btn btn-ghost min-h-11! px-5!">
+            Build a Quote
+          </a>
+        </nav>
+        <button
+          type="button"
+          className="grid size-11 place-items-center rounded-lg border border-white/15 bg-obsidian/40 md:hidden"
+          aria-expanded={open}
+          aria-controls="mobile-nav"
+          aria-label={open ? 'Close menu' : 'Open menu'}
+          onClick={() => setOpen(!open)}
+        >
+          {open ? <X size={20} /> : <Menu size={20} />}
+        </button>
+      </div>
+      {open && (
+        <nav id="mobile-nav" aria-label="Main" className="border-t border-white/10 px-5 pt-2 pb-6 md:hidden">
+          {[...links, ['Build a Quote', '#quote']].map(([label, href]) => (
+            <a key={href} href={href} onClick={() => setOpen(false)} className="block border-b border-white/10 py-4 font-display text-2xl tracking-tight">
+              {label}
+            </a>
+          ))}
+        </nav>
+      )}
+    </header>
+  )
+}

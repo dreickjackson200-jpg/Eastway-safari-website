@@ -71,7 +71,7 @@ export default function Destinations({ onPick }: { onPick: (id: DestinationId) =
   return (
     <section id="destinations">
       <div className="relative">
-        <BackgroundVideo name="savanna-aerial" position="50% 70%" controlClass="right-5 top-6 sm:right-8" />
+        <BackgroundVideo name="savanna-aerial" position="50% 70%" />
         <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(0deg,#07100e_0%,rgb(5_10_9/0.55)_45%,rgb(5_10_9/0.6)_75%,#050a09_100%)]" />
         <div aria-hidden="true" className="scanlines absolute inset-0" />
         <div className="relative mx-auto max-w-7xl px-5 pt-28 pb-40 sm:px-8 lg:pt-40 lg:pb-56">

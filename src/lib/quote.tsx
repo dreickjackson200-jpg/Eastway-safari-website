@@ -1,5 +1,5 @@
 import { createContext, useContext, useMemo, useState, type ReactNode } from 'react'
-import { addOns, company, packages, type AddOnId, type Style, type Tent } from '../data/content'
+import { addOns, company, packages, parks, type AddOnId, type ParkId, type Style, type Tent } from '../data/content'
 
 export interface Quote {
   packageId: string
@@ -11,6 +11,7 @@ export interface Quote {
   childAges: string
   tent: Tent
   addOns: AddOnId[]
+  parks: ParkId[]
   flight: string
   name: string
   email: string
@@ -30,6 +31,7 @@ const initial: Quote = {
   childAges: '',
   tent: 'Double',
   addOns: [],
+  parks: [],
   flight: '',
   name: '',
   email: '',
@@ -64,7 +66,12 @@ function useQuoteState() {
         ...q,
         addOns: q.addOns.includes(id) ? q.addOns.filter((a) => a !== id) : [...q.addOns, id],
       }))
-    return { set, selectPackage, selectStyle, toggleAddOn, reset: () => setQuote(initial) }
+    const togglePark = (id: ParkId) =>
+      setQuote((q) => ({
+        ...q,
+        parks: q.parks.includes(id) ? q.parks.filter((p) => p !== id) : [...q.parks, id],
+      }))
+    return { set, selectPackage, selectStyle, toggleAddOn, togglePark, reset: () => setQuote(initial) }
   }, [])
 
   return { quote, pkg, guests, total, ...actions }
@@ -92,6 +99,7 @@ export const formatDate = (iso: string) =>
     : ''
 
 export const addOnNames = (ids: AddOnId[]) => addOns.filter((a) => ids.includes(a.id)).map((a) => a.name)
+export const parkNames = (ids: ParkId[]) => parks.filter((p) => ids.includes(p.id)).map((p) => p.name)
 
 export function whatsappLink(message = 'Hello Eastway, I would like to ask about a trip.') {
   return `https://wa.me/${company.whatsapp}?text=${encodeURIComponent(message)}`
@@ -100,6 +108,7 @@ export function whatsappLink(message = 'Hello Eastway, I would like to ask about
 export function quoteMessage({ quote, pkg, total }: Pick<QuoteContext, 'quote' | 'pkg' | 'total'>) {
   const lines: [string, string][] = [
     ['Package', `${pkg.name} (${pkg.style})`],
+    ['Custom parks', parkNames(quote.parks).join(', ')],
     ['Start date', `${formatDate(quote.startDate) || 'Not decided'}${quote.flexible ? ', flexible' : ''}`],
     ['Days', String(quote.days)],
     ['Adults', String(quote.adults)],

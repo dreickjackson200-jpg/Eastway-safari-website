@@ -3,8 +3,8 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { BedDouble, Check, LoaderCircle, MountainSnow, PlaneLanding, Sunrise, TreePalm, TriangleAlert, Users } from 'lucide-react'
 import BackgroundVideo from '../components/BackgroundVideo'
 import { Counter, Reveal, SectionHead, Switch, WhatsAppIcon } from '../components/ui'
-import { RATES_ARE_DRAFT, addOns, company, packages, styles, tents, type AddOnId } from '../data/content'
-import { LIMITS, addOnNames, formatDate, plural, quoteMessage, usd, useQuote, whatsappLink, type Quote } from '../lib/quote'
+import { RATES_ARE_DRAFT, addOns, company, packages, parks, styles, tents, type AddOnId } from '../data/content'
+import { LIMITS, addOnNames, formatDate, parkNames, plural, quoteMessage, usd, useQuote, whatsappLink, type Quote } from '../lib/quote'
 
 type Errors = Partial<Record<keyof Quote, string>>
 type Status = 'idle' | 'sending' | 'sent' | 'error'
@@ -68,7 +68,7 @@ function Field({ id, label, optional, error, children }: { id: string; label: st
 
 export default function QuoteConsole() {
   const ctx = useQuote()
-  const { quote, pkg, guests, total, set, selectPackage, selectStyle, toggleAddOn } = ctx
+  const { quote, pkg, guests, total, set, selectPackage, selectStyle, toggleAddOn, togglePark } = ctx
   const [errors, setErrors] = useState<Errors>({})
   const [status, setStatus] = useState<Status>('idle')
   const form = useRef<HTMLFormElement>(null)
@@ -116,6 +116,7 @@ export default function QuoteConsole() {
       'children-ages': quote.children ? quote.childAges.trim() : '',
       accommodation: quote.tent,
       'add-ons': addOnNames(quote.addOns).join(', ') || 'None',
+      parks: parkNames(quote.parks).join(', ') || 'None',
       flight: quote.flight.trim(),
       estimate: `${usd(total)} (${usd(pkg.rate)} x ${quote.days} days x ${guests} guests)`,
       notes: quote.notes.trim(),
@@ -143,7 +144,7 @@ export default function QuoteConsole() {
     <section id="quote" className="relative">
       <div aria-hidden="true" className="absolute inset-0">
         <div className="sticky top-0 h-svh">
-          <BackgroundVideo name="sunset-tree" position="60% 50%" controlClass="hidden" />
+          <BackgroundVideo name="sunset-tree" position="60% 50%" />
           <div className="absolute inset-0 bg-obsidian/60" />
           <div className="scanlines absolute inset-0" />
         </div>
@@ -211,6 +212,31 @@ export default function QuoteConsole() {
                   <Switch label="My dates are flexible" checked={quote.flexible} onChange={(v) => set('flexible', v)} />
                 </div>
                 <Counter label="Days" hint={`Usual length: ${pkg.days}`} value={quote.days} min={LIMITS.days[0]} max={LIMITS.days[1]} onChange={(n) => set('days', n)} />
+                <div role="group" aria-labelledby="parks-label" aria-describedby="parks-hint">
+                  <div id="parks-label" className="font-semibold">
+                    Custom park selection
+                  </div>
+                  <p id="parks-hint" className="mt-1 mb-3 text-sm text-mute">
+                    Optional. Tick the parks you want and we will shape the route around them.
+                  </p>
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                    {parks.map((p) => {
+                      const on = quote.parks.includes(p.id)
+                      return (
+                        <label
+                          key={p.id}
+                          className={`flex cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 text-sm font-semibold transition-colors has-focus-visible:outline-2 has-focus-visible:outline-teal ${on ? 'border-teal/60 bg-teal/10' : 'border-white/12 bg-obsidian/50 hover:border-white/35'}`}
+                        >
+                          <input type="checkbox" name="parks" value={p.id} checked={on} onChange={() => togglePark(p.id)} className="sr-only" />
+                          <span className={`grid size-5 flex-none place-items-center rounded-md border transition-colors ${on ? 'border-teal bg-teal text-obsidian' : 'border-white/25'}`} aria-hidden="true">
+                            {on && <Check size={13} strokeWidth={3} />}
+                          </span>
+                          {p.name}
+                        </label>
+                      )
+                    })}
+                  </div>
+                </div>
               </Panel>
 
               <Panel n="02" title="Group & Setup">

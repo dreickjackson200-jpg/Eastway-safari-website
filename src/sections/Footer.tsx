@@ -10,7 +10,9 @@ export default function Footer() {
   return (
     <footer id="footer" className="relative border-t border-white/10 bg-obsidian">
       <div className="mx-auto grid max-w-7xl gap-12 px-5 py-16 sm:px-8 md:grid-cols-[auto_1fr] md:items-center md:gap-20 lg:py-20">
-        <LogoFull className="w-60" />
+        <div className="ew-logo-wrap">
+          <LogoFull className="w-60" />
+        </div>
         <div>
           <p className="max-w-lg text-lg leading-relaxed text-mute">{company.about}</p>
           <address className="mt-6 flex flex-col gap-x-10 gap-y-2 not-italic sm:flex-row sm:flex-wrap">

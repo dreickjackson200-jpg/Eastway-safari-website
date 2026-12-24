@@ -11,7 +11,7 @@ const i = (n: number) => ({ '--i': n }) as CSSProperties
 export default function Hero() {
   return (
     <section id="top" className="relative flex min-h-svh flex-col justify-end overflow-hidden">
-      <BackgroundVideo name="ngorongoro-elephants" position="55% 60%" eager controlClass="right-5 top-22 sm:right-8" />
+      <BackgroundVideo name="ngorongoro-elephants" position="55% 60%" eager />
       <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(120%_90%_at_75%_35%,transparent_20%,rgb(5_10_9/0.72)_85%),linear-gradient(90deg,rgb(5_10_9/0.85)_0%,rgb(5_10_9/0.45)_48%,transparent_80%),linear-gradient(0deg,#050a09_2%,rgb(5_10_9/0.55)_34%,transparent_62%,rgb(5_10_9/0.6)_100%)]" />
       <div aria-hidden="true" className="scanlines absolute inset-0" />
 
@@ -20,12 +20,18 @@ export default function Hero() {
           <span className="pulse-dot" aria-hidden="true" />
           ARUSHA, TANZANIA · LOCALLY OPERATED
         </p>
-        <h1 style={i(1)} className="rise mt-6 text-[clamp(2.7rem,7.6vw,6.5rem)] md:whitespace-nowrap leading-[0.95] font-bold">
-          Safaris by <br />
-          Eastway Adventures
+        <h1 style={i(1)} className="rise mt-6 text-[clamp(2.7rem,7.6vw,6.5rem)] md:whitespace-nowrap leading-[0.95] font-bold text-ew-ink">
+          <span className="text-ew-sun">Safaris</span> by <br />
+          East<span className="text-ew-sun">way</span> Adventures
         </h1>
-        <p style={i(2)} className="rise mt-6 max-w-xl text-base leading-relaxed text-ink/90 sm:text-lg">
-          {company.about}
+        <p style={i(2)} className="rise mt-5 font-mono text-sm font-semibold tracking-[0.12em] text-ew-sun uppercase">
+          {company.catchphrase}
+        </p>
+        <p style={i(2)} className="rise mt-4 max-w-xl text-base leading-relaxed text-pretty text-ink/90 sm:text-lg">
+          {company.intro}
+        </p>
+        <p style={i(2)} className="rise mt-3 max-w-xl text-sm leading-relaxed text-mute">
+          {company.lovedIt}
         </p>
         <div style={i(3)} className="rise mt-8 grid grid-cols-2 gap-3 sm:flex">
           <a href="#packages" className="btn btn-primary col-span-2">

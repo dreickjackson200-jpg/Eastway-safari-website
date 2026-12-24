@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowRight, Check, X } from 'lucide-react'
+import { ArrowRight, Check, ChevronDown, ExternalLink, X } from 'lucide-react'
 import { EastwayStamp, Img, SectionHead } from '../components/ui'
-import { RATES_ARE_DRAFT, destinations, packages, styleLabel, styles, type DestinationId, type Style, type TravelPackage } from '../data/content'
+import { RATES_ARE_DRAFT, company, destinations, packages, styleLabel, styles, type DestinationId, type Style, type TravelPackage } from '../data/content'
 import { plural, usd, useQuote } from '../lib/quote'
 
 function Card({ pkg }: { pkg: TravelPackage }) {
@@ -31,6 +31,20 @@ function Card({ pkg }: { pkg: TravelPackage }) {
           ))}
         </p>
         <p className="mt-3 text-[0.95rem] leading-relaxed text-mute">{pkg.summary}</p>
+        <details className="group/it mt-4 rounded-xl border border-white/12 bg-obsidian/40">
+          <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-sm font-semibold [&::-webkit-details-marker]:hidden">
+            Day-by-day itinerary
+            <ChevronDown size={16} className="text-mute transition-transform group-open/it:rotate-180" aria-hidden="true" />
+          </summary>
+          <ol className="grid gap-2 px-4 pb-4 text-sm leading-relaxed text-mute">
+            {pkg.itinerary.map((day, n) => (
+              <li key={n} className="flex gap-3">
+                <span className="w-12 flex-none font-mono text-xs leading-6 text-teal">Day {n + 1}</span>
+                <span>{day}</span>
+              </li>
+            ))}
+          </ol>
+        </details>
         <div className="mt-auto pt-6">
           <p className="font-mono">
             <span className="text-3xl font-bold tracking-tight text-amber">{usd(pkg.rate)}</span>
@@ -51,6 +65,15 @@ function Card({ pkg }: { pkg: TravelPackage }) {
                 Book this <ArrowRight size={17} className="btn-arrow" />
               </>
             )}
+          </a>
+          <a
+            href={pkg.getYourGuideUrl ?? company.getYourGuideUrl}
+            target="_blank"
+            rel="noreferrer"
+            aria-label={`Book ${pkg.name} on GetYourGuide (opens in a new tab)`}
+            className="btn btn-light mt-2 w-full"
+          >
+            Book on GetYourGuide <ExternalLink size={16} aria-hidden="true" />
           </a>
         </div>
       </div>

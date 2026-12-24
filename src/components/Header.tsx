@@ -30,10 +30,10 @@ export default function Header() {
   return (
     <header className={`fixed inset-x-0 top-0 z-40 transition-colors duration-300 ${solid || open ? 'border-b border-white/10 bg-obsidian/80 backdrop-blur-xl' : 'border-b border-transparent'}`}>
       <div className="mx-auto flex h-18 max-w-7xl items-center justify-between gap-6 px-5 sm:px-8">
-        <a href="#top" className="flex items-center gap-3" aria-label="Safaris by Eastway Adventures, back to top">
+        <a href="#top" className="ew-logo-wrap flex items-center gap-3" aria-label="Safaris by Eastway Adventures, back to top">
           <LogoMark className="h-9 w-auto" />
-          <span className="font-display text-xl font-bold tracking-tight">
-            East<span className="text-[#ee8a34]">Way</span>
+          <span className="font-display text-xl font-bold tracking-tight text-ew-ink">
+            East<span className="text-ew-sun">Way</span>
           </span>
         </a>
         <nav aria-label="Main" className="hidden items-center gap-8 md:flex">

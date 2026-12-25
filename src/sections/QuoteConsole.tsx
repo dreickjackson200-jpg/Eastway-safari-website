@@ -291,4 +291,77 @@ export default function QuoteConsole() {
                       <div id="parks-label" className="font-semibold">
                         Custom park selection
                       </div>
-                      <p id="parks-hint" className="
+                      <p id="parks-hint" className="mt-1 mb-3 text-sm text-mute">
+                        Optional. Tick the parks you want and we will shape the route around them.
+                      </p>
+                      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                        {parks.map((p) => {
+                          const on = quote.parks.includes(p.id)
+                          return (
+                            <label
+                              key={p.id}
+                              className={`flex cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 text-sm font-semibold transition-colors has-focus-visible:outline-2 has-focus-visible:outline-teal ${on ? 'border-teal/60 bg-teal/10' : 'border-white/12 bg-obsidian/50 hover:border-white/35'}`}
+                            >
+                              <input type="checkbox" name="parks" value={p.id} checked={on} onChange={() => togglePark(p.id)} className="sr-only" />
+                              <span className={`grid size-5 flex-none place-items-center rounded-md border transition-colors ${on ? 'border-teal bg-teal text-obsidian' : 'border-white/25'}`} aria-hidden="true">
+                                {on && <Check size={13} strokeWidth={3} />}
+                              </span>
+                              {p.name}
+                            </label>
+                          )
+                        })}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </Panel>
+
+              <Panel n="02" title="Group & Setup">
+                <div className="grid gap-4 md:grid-cols-2">
+                  <Counter label="Adults" max={LIMITS.adults[1]} min={LIMITS.adults[0]} onChange={(n) => set('adults', n)} value={quote.adults} />
+                  <Counter hint="Under 16" label="Children" max={LIMITS.children[1]} min={LIMITS.children[0]} onChange={(n) => set('children', n)} value={quote.children} />
+                </div>
+                <AnimatePresence initial={false}>
+                  {quote.children > 0 && (
+                    <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
+                      <Field error={errors.childAges} id="q-childAges" label="Children’s ages">
+                        <input type="text" placeholder="7, 11" {...bind('childAges')} />
+                      </Field>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+                <div role="radiogroup" aria-labelledby="tent-label">
+                  <div id="tent-label" className="mb-3 font-semibold">
+                    Room or tent
+                  </div>
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                    {tents.map((t) => (
+                      <label key={t} className="pill grid place-items-center rounded-xl!">
+                        <input type="radio" name="tent" value={t} checked={quote.tent === t} onChange={() => set('tent', t)} className="sr-only" />
+                        {t}
+                      </label>
+                    ))}
+                  </div>
+                </div>
+              </Panel>
+
+              <Panel n="03" title="Mission Add-Ons">
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {addOns.map((a) => {
+                    const Icon = addOnIcons[a.id]
+                    const on = quote.addOns.includes(a.id)
+                    return (
+                      <button
+                        key={a.id}
+                        type="button"
+                        aria-pressed={on}
+                        onClick={() => toggleAddOn(a.id)}
+                        className={`flex items-center gap-4 rounded-xl border p-4 text-left transition duration-200 active:scale-[0.98] ${on ? 'border-teal/60 bg-teal/10' : 'border-white/12 bg-obsidian/50 hover:border-white/35'}`}
+                      >
+                        <Icon
+                          aria-hidden="true"
+                          className={`flex-none transition-colors ${on ? 'text-teal' : 'text-mute'}`}
+                          size={24}
+                          strokeWidth={1.6}
+                        />
+                        <span className="flex-1">

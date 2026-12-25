@@ -236,4 +236,291 @@ export const packages: TravelPackage[] = [
       'Night start, Uhuru Peak at sunrise, descend to Mweka.',
       'Down to Mweka Gate, rest in Arusha.',
       'Arusha to Tarangire.',
-      'To Karatu and the Ngorongoro highlands
+      'To Karatu and the Ngorongoro highlands.',
+      'Ngorongoro Crater floor, then Arusha.',
+    ],
+    photo: {
+      src: '/media/eastway/summit-card.webp',
+      alt: 'Climbers holding an EastWay Adventures banner at the Uhuru Peak sign, 5,895m',
+      position: '50% 55%',
+    },
+    eastway: true,
+  },
+  {
+    id: 'zanzibar-beach',
+    name: 'Zanzibar Spice & Beach Escape',
+    style: 'Mid-range lodge',
+    days: 5,
+    rate: 265,
+    route: ['Arusha', 'Stone Town', 'Jozani Forest', 'Nungwi', 'Arusha'],
+    stops: ['zanzibar'],
+    summary: 'Short hop from Arusha to the coast: old Stone Town lanes, a spice farm, then warm water and slow days on the beach.',
+    itinerary: [
+      'Morning flight from Arusha to Zanzibar, check in to Stone Town and walk the old town at sunset.',
+      'Guided Stone Town tour, then a spice farm visit with lunch.',
+      'Jozani Forest for red colobus monkeys, then on to the beach at Nungwi.',
+      'Free beach day, with an optional dhow trip or snorkelling at Mnemba.',
+      'Transfer to the airport and fly back to Arusha.',
+    ],
+    photo: stock('zanzibar', 'White sand beach and turquoise water on Zanzibar'),
+  },
+]
+
+export interface Destination {
+  id: DestinationId
+  name: string
+  tag: string
+  coords: string
+  text: string
+  photo: Photo
+}
+
+export const destinations: Destination[] = [
+  {
+    id: 'serengeti',
+    name: 'Serengeti',
+    tag: '8H FROM ARUSHA',
+    coords: '2.33°S 34.83°E',
+    text: 'Open plains, big cats all year, and the wildebeest herds moving through with the rain.',
+    photo: stock('balloons', 'Two hot-air balloons drifting over the Serengeti plains', '55% 50%'),
+  },
+  {
+    id: 'ngorongoro',
+    name: 'Ngorongoro Crater',
+    tag: '4H FROM ARUSHA',
+    coords: '3.17°S 35.58°E',
+    text: 'A collapsed volcano with a 600m wall and a full day of wildlife on its floor.',
+    photo: stock('crater-light', 'Shafts of light falling across the floor of Ngorongoro Crater'),
+  },
+  {
+    id: 'tarangire',
+    name: 'Tarangire',
+    tag: '2H FROM ARUSHA',
+    coords: '3.83°S 36.00°E',
+    text: 'Old baobabs and large elephant herds along the river in the dry months.',
+    photo: stock('tarangire-baobab', 'Baobab trees at dusk in Tarangire National Park', '40% 50%'),
+  },
+  {
+    id: 'kilimanjaro',
+    name: 'Kilimanjaro',
+    tag: '5,895M',
+    coords: '3.07°S 37.35°E',
+    text: 'Rainforest to glacier on foot. Longer routes give you a better chance at the top.',
+    photo: stock('kibo-plain', 'Kilimanjaro rising above cloud and golden grassland', '50% 30%'),
+  },
+  {
+    id: 'manyara',
+    name: 'Lake Manyara',
+    tag: '2H FROM ARUSHA',
+    coords: '3.58°S 35.83°E',
+    text: 'Groundwater forest, a soda lake and the Rift Valley wall behind it.',
+    photo: stock('manyara-zebra', 'Zebra grazing by dead trees at Lake Manyara'),
+  },
+  {
+    id: 'arusha',
+    name: 'Arusha Transfers',
+    tag: 'JRO 1H · ARK 15MIN',
+    coords: '3.37°S 36.68°E',
+    text: 'Airport pickups and hotel runs at either end of the trip, whatever time you land.',
+    photo: stock('jro-plane', 'Aircraft being marshalled on the apron at Kilimanjaro International Airport'),
+  },
+  {
+    id: 'zanzibar',
+    name: 'Zanzibar',
+    tag: '1H FLIGHT FROM ARUSHA',
+    coords: '6.16°S 39.20°E',
+    text: 'Stone Town lanes, spice farms and white-sand beaches. A slow finish after the dust of the parks.',
+    photo: stock('zanzibar', 'White sand beach and turquoise water on Zanzibar'),
+  },
+]
+
+/** Approximate elevations in metres, in driving order, for the circuit profile. */
+export const circuitProfile = [
+  { name: 'Arusha', m: 1400 },
+  { name: 'Tarangire', m: 1100 },
+  { name: 'Manyara', m: 960 },
+  { name: 'Crater rim', m: 2300 },
+  { name: 'Serengeti', m: 1500 },
+]
+
+export const galleryTabs = ['All', 'Videos', 'Team & 4x4', 'Summit', 'Stock'] as const
+export type GalleryTab = (typeof galleryTabs)[number]
+
+export interface GalleryItem {
+  id: string
+  tabs: GalleryTab[]
+  caption: string
+  photo: Photo
+  /** Width / height of the tile. */
+  ratio: number
+  video?: string
+  /** Unaltered file opened in the lightbox. */
+  full?: string
+  eastway?: boolean
+}
+
+export const gallery: GalleryItem[] = [
+  {
+    id: 'summit',
+    tabs: ['Summit'],
+    caption: 'EastWay banner at Uhuru Peak, 5,895m',
+    photo: { src: '/media/eastway/IMG-20240208-WA0011.jpg', alt: 'Climbers with an EastWay Adventures banner at the Uhuru Peak sign' },
+    ratio: 887 / 728,
+    full: '/media/eastway/IMG-20240208-WA0011.jpg',
+    eastway: true,
+  },
+  {
+    id: 'v-elephants',
+    tabs: ['Videos', 'Stock'],
+    caption: 'Elephants grazing, Ngorongoro',
+    photo: { src: '/media/video/ngorongoro-elephants.webp', alt: 'Elephants in tall grass at Ngorongoro' },
+    ratio: 16 / 9,
+    video: '/media/video/ngorongoro-elephants',
+  },
+  {
+    id: 'team',
+    tabs: ['Team & 4x4'],
+    caption: 'On the road with the EastWay 4x4',
+    photo: { src: '/media/eastway/IMG-20240206-WA0002.jpg', alt: 'Three people beside an EastWay safari 4x4', position: '50% 38%' },
+    ratio: 450 / 620,
+    full: '/media/eastway/IMG-20240206-WA0002.jpg',
+    eastway: true,
+  },
+  { id: 'baobab', tabs: ['Stock'], caption: 'Baobab at dusk, Tarangire', photo: stock('baobab-dusk', 'Bare baobab against an evening sky'), ratio: 3 / 2 },
+  { id: 'lions', tabs: ['Stock'], caption: 'Lions by the water, Ngorongoro Crater', photo: stock('crater-lions', 'Lions beside a pool on the crater floor'), ratio: 3 / 2 },
+  {
+    id: 'v-sunset',
+    tabs: ['Videos', 'Stock'],
+    caption: 'Sunset through a tree, stock footage',
+    photo: { src: '/media/video/sunset-tree.webp', alt: 'Sun setting behind the trunk of a tree' },
+    ratio: 16 / 9,
+    video: '/media/video/sunset-tree',
+  },
+  { id: 'herd', tabs: ['Stock'], caption: 'Elephant herd, Tarangire', photo: stock('tarangire-herd', 'Elephant herd in front of a hill in Tarangire'), ratio: 3 / 2 },
+  { id: 'groundsel', tabs: ['Stock'], caption: 'Giant groundsels on Kilimanjaro', photo: stock('senecio', 'Giant groundsels in mist on Kilimanjaro'), ratio: 4 / 3 },
+  { id: 'meru', tabs: ['Stock'], caption: 'Mount Meru, 4,566m', photo: stock('meru', 'Dark volcanic slopes of Mount Meru'), ratio: 3 / 2 },
+  {
+    id: 'v-aerial',
+    tabs: ['Videos', 'Stock'],
+    caption: 'Savanna from the air, stock footage',
+    photo: { src: '/media/video/savanna-aerial.webp', alt: 'Aerial view over dry hills at first light' },
+    ratio: 16 / 9,
+    video: '/media/video/savanna-aerial',
+  },
+  { id: 'boma', tabs: ['Stock'], caption: 'Highland village, Ngorongoro District', photo: stock('maasai-boma', 'Thatched homes on the Ngorongoro highlands'), ratio: 4 / 3 },
+  { id: 'zanzibar', tabs: ['Stock'], caption: 'Matemwe beach, Zanzibar', photo: stock('zanzibar', 'White sand and clear water at Matemwe'), ratio: 4 / 3 },
+]
+
+export interface Guide {
+  id: string
+  title: string
+  metric: string
+  points: [string, string][]
+  note?: string
+}
+
+export const guides: Guide[] = [
+  {
+    id: 'when',
+    title: 'When to come',
+    metric: 'JUN–OCT · DRY',
+    points: [
+      ['June to October', 'Dry season. Short grass, animals near water, busiest parks.'],
+      ['Late January to March', 'Wildebeest calving on the southern Serengeti plains.'],
+      ['April to May', 'Long rains. Green, quiet, and some tracks turn to mud.'],
+      ['November', 'Short rains, usually afternoon showers.'],
+    ],
+  },
+  {
+    id: 'kilimanjaro',
+    title: 'Choosing a Kilimanjaro route',
+    metric: '5,895M · UHURU PEAK',
+    points: [
+      ['Machame, 6 to 7 days', 'Camping, varied scenery, steep in places.'],
+      ['Lemosho, 7 to 8 days', 'Quieter start and more time to acclimatise.'],
+      ['Marangu, 5 to 6 days', 'The only route with sleeping huts.'],
+      ['Rongai, 6 to 7 days', 'Northern approach, drier side of the mountain.'],
+    ],
+    note: 'If you can spare one more day, take it. Altitude is what turns most people around.',
+  },
+  {
+    id: 'pack',
+    title: 'What to pack',
+    metric: '15KG · SOFT BAG',
+    points: [
+      ['Layers', 'The crater rim is cold before sunrise, even in summer.'],
+      ['Soft duffel', 'Bush flights usually cap luggage at 15kg.'],
+      ['Binoculars', 'One pair each. Sharing gets old by day two.'],
+      ['No plastic carrier bags', 'They have been banned in Tanzania since 2019.'],
+    ],
+  },
+  {
+    id: 'paperwork',
+    title: 'Before you fly',
+    metric: 'JRO · ARK',
+    points: [
+      ['Visa', 'Many nationalities can apply online before travel.'],
+      ['Yellow fever', 'A certificate is required if you arrive from a risk country.'],
+      ['Malaria', 'Ask your doctor about tablets several weeks ahead.'],
+      ['Insurance', 'For a climb, check that it covers trekking to 6,000m.'],
+    ],
+    note: 'Rules change. Confirm with your embassy and a travel clinic before booking flights.',
+  },
+]
+
+export interface Review {
+  quote: string
+  name: string
+  trip: string
+  from?: string
+  /** Placeholder copy, labelled on the page. Remove once real reviews are added. */
+  sample?: boolean
+}
+
+/**
+ * Guest reviews. The three below are SAMPLE placeholders requested by the owner and are
+ * labelled as such on the page. Replace them with real reviews and drop `sample`.
+ */
+export const reviews: Review[] = [
+  {
+    quote: 'Our guide spotted a leopard in a sausage tree we had driven straight past. The pop-up roof stayed open all week.',
+    name: 'Sample guest',
+    trip: 'Northern Circuit Private 4x4',
+    sample: true,
+  },
+  {
+    quote: 'Camping on the crater rim was cold and completely worth it. The camp cook made the best breakfast of the trip.',
+    name: 'Sample guest',
+    trip: 'Crater & Baobab Camping Safari',
+    sample: true,
+  },
+  {
+    quote: 'They planned the climb and the safari as one trip, so after Uhuru Peak all we had to do was sit and watch.',
+    name: 'Sample guest',
+    trip: 'Kilimanjaro Summit & Safari',
+    sample: true,
+  },
+]
+
+export const parks = [
+  { id: 'serengeti', name: 'Serengeti' },
+  { id: 'ngorongoro', name: 'Ngorongoro Crater' },
+  { id: 'tarangire', name: 'Tarangire' },
+  { id: 'manyara', name: 'Lake Manyara' },
+  { id: 'arusha', name: 'Arusha National Park' },
+  { id: 'kilimanjaro', name: 'Kilimanjaro / custom' },
+] as const
+export type ParkId = (typeof parks)[number]['id']
+
+export const addOns = [
+  { id: 'transfer', name: 'Airport transfer', detail: 'JRO or ARK, any arrival time' },
+  { id: 'balloon', name: 'Hot-air balloon', detail: 'Sunrise over the Serengeti' },
+  { id: 'maasai', name: 'Maasai village visit', detail: 'With a local host' },
+  { id: 'extra-night', name: 'Extra night in Arusha', detail: 'Before or after the trip' },
+  { id: 'zanzibar', name: 'Zanzibar beach extension', detail: 'Fly out after safari' },
+  { id: 'day-hike', name: 'Kilimanjaro day hike', detail: 'To the first hut and back' },
+] as const
+export type AddOnId = (typeof addOns)[number]['id']
+
+export const tents = ['Single', 'Double', 'Twin', 'Family'] as const
+export type Tent = (typeof tents)[number]

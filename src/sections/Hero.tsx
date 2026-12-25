@@ -1,7 +1,6 @@
 import type { CSSProperties } from 'react'
 import { ArrowRight, Car, LifeBuoy, MountainSnow, PlaneLanding, ShieldCheck, Sunrise } from 'lucide-react'
 import BackgroundVideo from '../components/BackgroundVideo'
-import { LogoFull } from '../components/Logo'
 import { WhatsAppIcon } from '../components/ui'
 import { company, offerings } from '../data/content'
 import { whatsappLink } from '../lib/quote'
@@ -29,7 +28,6 @@ export default function Hero() {
         </p>
 
         <div style={riseStyle(1)} className="rise mt-6">
-          <LogoFull className="mb-3 h-9 w-auto text-ew-ink" />
           <h1 className="text-[clamp(2.7rem,7.6vw,6.5rem)] leading-[0.95] font-bold text-ew-ink md:whitespace-nowrap">
             <span className="text-ew-sun">Safaris</span> by <br />
             East<span className="text-ew-sun">way</span> Adventures

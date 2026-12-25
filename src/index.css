@@ -50,23 +50,19 @@
 }
 
 @layer components {
-  /* Page canvas: fixed mesh gradients under contour lines */
+  /* Page canvas: fixed warm EastWay savanna glow */
   .canvas {
     position: fixed;
     inset: 0;
     z-index: -1;
     background:
-      radial-gradient(60rem 42rem at 88% 8%, rgb(16 185 129 / 0.13), transparent 65%),
-      radial-gradient(50rem 40rem at 4% 58%, rgb(255 107 0 / 0.07), transparent 65%),
-      radial-gradient(70rem 50rem at 70% 105%, rgb(0 245 160 / 0.07), transparent 60%),
+      radial-gradient(65rem 45rem at 85% 6%, rgb(223 122 36 / 0.14), transparent 62%),
+      radial-gradient(55rem 42rem at 12% 55%, rgb(16 185 129 / 0.1), transparent 65%),
+      radial-gradient(70rem 50rem at 55% 108%, rgb(0 245 160 / 0.06), transparent 60%),
       linear-gradient(180deg, #050a09, #0a1412 55%, #050a09);
   }
   .canvas::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: url('/topo.svg') center / cover;
-    opacity: 0.09;
+    content: none;
   }
 
   .glass {
@@ -99,16 +95,10 @@
 
   .scanlines {
     pointer-events: none;
-    background: repeating-linear-gradient(180deg, rgb(255 255 255 / 0.022) 0 1px, transparent 1px 4px);
+    background: radial-gradient(circle at 50% 30%, rgb(223 122 36 / 0.08), transparent 65%);
   }
   .scanlines::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: url('/topo.svg') center / cover;
-    opacity: 0.13;
-    -webkit-mask-image: linear-gradient(180deg, transparent, #000 22%, #000 62%, transparent 92%);
-    mask-image: linear-gradient(180deg, transparent, #000 22%, #000 62%, transparent 92%);
+    content: none;
   }
 
   .btn {

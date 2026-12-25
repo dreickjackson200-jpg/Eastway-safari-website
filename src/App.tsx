@@ -4,7 +4,6 @@ import { QuoteProvider } from './lib/quote'
 import type { DestinationId } from './data/content'
 import Header from './components/Header'
 import StickyBar from './components/StickyBar'
-import { TrustBadges } from './components/TrustBadges'
 import Hero from './sections/Hero'
 import Packages from './sections/Packages'
 import Destinations from './sections/Destinations'
@@ -37,9 +36,6 @@ export default function App() {
           <QuoteConsole />
         </main>
         <Footer />
-        <div className="mx-auto w-full max-w-6xl px-4 pb-24 pt-2">
-          <TrustBadges className="justify-center" />
-        </div>
         <StickyBar />
       </QuoteProvider>
     </MotionConfig>

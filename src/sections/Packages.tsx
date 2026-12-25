@@ -112,18 +112,15 @@ function GetYourGuideCard() {
           Browse our tours and day trips on GetYourGuide and book them there.
         </p>
       </div>
-      <div className="grid gap-4">
-        <TrustBadges compact />
-        <a
-          href={company.getYourGuideUrl}
-          target="_blank"
-          rel="noreferrer"
-          aria-label="Book from GetYourGuide (opens in a new tab)"
-          className="btn btn-light w-full"
-        >
-          Book from GetYourGuide <ExternalLink size={16} aria-hidden="true" />
-        </a>
-      </div>
+      <a
+        href={company.getYourGuideUrl}
+        target="_blank"
+        rel="noreferrer"
+        aria-label="Book from GetYourGuide (opens in a new tab)"
+        className="btn btn-light w-full"
+      >
+        Book from GetYourGuide <ExternalLink size={16} aria-hidden="true" />
+      </a>
     </article>
   )
 }
@@ -141,8 +138,10 @@ export default function Packages({ stop, clearStop }: { stop: DestinationId | nu
         Eight starting points out of Arusha. Every one can be made longer, shorter, or moved to suit your flights.
       </SectionHead>
 
+      <TrustBadges className="mt-6" />
+
       {RATES_ARE_DRAFT && (
-        <p className="mt-6 inline-flex items-start gap-3 rounded-xl border border-amber/35 bg-amber/10 px-4 py-3 text-sm text-ink">
+        <p className="mt-5 inline-flex items-start gap-3 rounded-xl border border-amber/35 bg-amber/10 px-4 py-3 text-sm text-ink">
           <span className="mt-1.5 size-2 flex-none rounded-full bg-amber" aria-hidden="true" />
           Draft itineraries and guide rates. Eastway confirms the final price before you pay anything.
         </p>

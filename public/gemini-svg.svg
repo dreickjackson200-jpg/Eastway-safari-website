@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="48 16 284 180" width="512" height="324" role="img" aria-label="Safaris by EastWay Adventures">
+  <rect x="48" y="16" width="284" height="180" rx="28" fill="#141312" />
+
+  
+  <g fill="#df7a24">
+    <rect x="186.5" y="34" width="7" height="20" rx="3.5" transform="rotate(-70 190 96)" />
+    <rect x="186.5" y="34" width="7" height="20" rx="3.5" transform="rotate(-35 190 96)" />
+    <rect x="186.5" y="34" width="7" height="20" rx="3.5" />
+    <rect x="186.5" y="34" width="7" height="20" rx="3.5" transform="rotate(35 190 96)" />
+    <rect x="186.5" y="34" width="7" height="20" rx="3.5" transform="rotate(70 190 96)" />
+  </g>
+
+  
+  <defs>
+    <clipPath id="ew-horizon-clip">
+      <rect x="120" y="28" width="140" height="69" />
+    </clipPath>
+  </defs>
+  <g clip-path="url(#ew-horizon-clip)">
+    <circle cx="190" cy="96" r="24" fill="#df7a24" />
+  </g>
+
+  
+  <rect x="146" y="95" width="88" height="4" rx="2" fill="#f6f2ea" />
+
+  
+  <g stroke="#f6f2ea" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path stroke-width="4.5" d="M188 96 C187 83, 183 72, 172 63" />
+    <path stroke-width="3" d="M183 79 C188 73, 195 69, 205 66" />
+    <path stroke-width="4" d="M134 62 C141 53, 156 49, 174 49 C184 49, 194 48, 206 50 C224 52, 239 56, 246 62 C231 65, 210 66, 188 66 C168 66, 148 65, 134 62 Z" />
+    <path stroke-width="2.5" d="M154 50 C166 40, 184 37, 202 41 C211 43, 219 46, 225 51" />
+  </g>
+
+  
+  <text x="190" y="121" text-anchor="middle" font-family="system-ui, -apple-system, &#39;Segoe UI&#39;, Roboto, sans-serif" font-size="12" font-weight="700" letter-spacing="2.8">
+    <tspan fill="#df7a24">SAFARIS</tspan>
+    <tspan fill="#df7a24"> </tspan>
+    <tspan fill="#f6f2ea">BY</tspan>
+  </text>
+
+  
+  <text x="190" y="156" text-anchor="middle" font-family="system-ui, -apple-system, &#39;Segoe UI&#39;, Roboto, sans-serif" font-size="38" font-weight="800" letter-spacing="-0.6">
+    <tspan fill="#f6f2ea">East</tspan><tspan fill="#df7a24">Way</tspan>
+  </text>
+
+  
+  <line x1="68" y1="174.5" x2="98" y2="174.5" stroke="#f6f2ea" stroke-width="3" stroke-linecap="round" />
+  <text x="190" y="179" text-anchor="middle" font-family="system-ui, -apple-system, &#39;Segoe UI&#39;, Roboto, sans-serif" font-size="13" font-weight="700" letter-spacing="3.2">
+    <tspan fill="#df7a24">ADVENTURES</tspan>
+  </text>
+  <line x1="282" y1="174.5" x2="312" y2="174.5" stroke="#f6f2ea" stroke-width="3" stroke-linecap="round" />
+</svg>

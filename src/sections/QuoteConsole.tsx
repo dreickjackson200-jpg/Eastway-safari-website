@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { BedDouble, Check, LoaderCircle, MountainSnow, PlaneLanding, Sunrise, TreePalm, TriangleAlert, Users } from 'lucide-react'
 import BackgroundVideo from '../components/BackgroundVideo'
@@ -16,6 +16,26 @@ const addOnIcons: Record<AddOnId, typeof Users> = {
   'extra-night': BedDouble,
   zanzibar: TreePalm,
   'day-hike': MountainSnow,
+}
+
+const STYLE_DAILY_RATES: Record<string, number> = {
+  'Private 4x4': 299,
+  'Day Trips': 219,
+  'Day trip': 219,
+  'Budget Camping': 201,
+  'Budget camping': 201,
+  'Mid-Range Lodge': 340,
+  'Mid-range lodge': 340,
+  Luxury: 713,
+  'Kilimanjaro Combo': 391,
+  'Kilimanjaro combo': 391,
+}
+
+const TENT_MULTIPLIER: Record<string, number> = {
+  Single: 1.25,
+  Double: 1,
+  Twin: 1,
+  Family: 0.92,
 }
 
 const today = () => {
@@ -69,9 +89,41 @@ function Field({ id, label, optional, error, children }: { id: string; label: st
 export default function QuoteConsole() {
   const ctx = useQuote()
   const { quote, pkg, guests, total, set, selectPackage, selectStyle, toggleAddOn, togglePark } = ctx
+  const [selectedStyle, setSelectedStyle] = useState<string>(pkg?.style ?? styles[0] ?? 'Private 4x4')
   const [errors, setErrors] = useState<Errors>({})
   const [status, setStatus] = useState<Status>('idle')
   const form = useRef<HTMLFormElement>(null)
+
+  const activeStyle = pkg?.style ?? selectedStyle
+  const tentMultiplier = TENT_MULTIPLIER[quote.tent] ?? 1
+
+  const pricing = useMemo(() => {
+    const hasSelection = Boolean(pkg || ctx.isCustom)
+    if (!hasSelection) return null
+
+    const safeDays = Math.max(1, quote.days || 1)
+    const effectiveGuests = Math.max(1, quote.adults + quote.children * 0.65)
+    const rate = ctx.isCustom
+      ? (STYLE_DAILY_RATES[activeStyle] ?? 240)
+      : (pkg?.rate ?? STYLE_DAILY_RATES[activeStyle] ?? 240)
+
+    const computedTotal = ctx.isCustom
+      ? Math.round(rate * safeDays * effectiveGuests * tentMultiplier)
+      : Math.round((total || rate * safeDays * Math.max(1, guests)) * tentMultiplier)
+
+    return { rate, safeDays, computedTotal }
+  }, [pkg, ctx.isCustom, quote.days, quote.adults, quote.children, guests, activeStyle, tentMultiplier, total])
+
+  const handlePackageChange = (nextId: string) => {
+    selectPackage(nextId)
+    const matched = packages.find((p) => p.id === nextId)
+    if (matched?.style) setSelectedStyle(matched.style)
+  }
+
+  const handleStyleClick = (styleName: string) => {
+    setSelectedStyle(styleName)
+    selectStyle(styleName)
+  }
 
   /** Text-like inputs share value, change handler and error wiring. */
   const bind = (key: 'startDate' | 'childAges' | 'flight' | 'name' | 'email' | 'whatsapp' | 'country' | 'notes') => ({
@@ -107,7 +159,7 @@ export default function QuoteConsole() {
       whatsapp: quote.whatsapp.trim(),
       country: quote.country.trim(),
       package: packageLabel(ctx),
-      style: pkg?.style ?? 'Custom',
+      style: activeStyle,
       'start-date': quote.startDate,
       'flexible-dates': quote.flexible ? 'Yes' : 'No',
       days: String(quote.days),
@@ -116,9 +168,9 @@ export default function QuoteConsole() {
       'children-ages': quote.children ? quote.childAges.trim() : '',
       accommodation: quote.tent,
       'add-ons': addOnNames(quote.addOns).join(', ') || 'None',
-      parks: parkNames(quote.parks).join(', ') || 'None',
+      parks: ctx.isCustom ? parkNames(quote.parks).join(', ') || 'None' : 'Package route',
       flight: quote.flight.trim(),
-      estimate: pkg ? `${usd(total)} (${usd(pkg.rate)} x ${quote.days} days x ${guests} guests)` : 'Priced in reply',
+      estimate: pricing ? `${usd(pricing.computedTotal)} (${usd(pricing.rate)} x ${pricing.safeDays} days x ${tentMultiplier}x ${quote.tent})` : 'Priced in reply',
       notes: quote.notes.trim(),
     })
     try {
@@ -134,6 +186,7 @@ export default function QuoteConsole() {
   }
 
   const rows: [string, string][] = [
+    ['Style', activeStyle],
     ['Start', `${formatDate(quote.startDate) || 'Not set'}${quote.flexible ? ' ±' : ''}`],
     ['Guests', `${plural(quote.adults, 'adult')}${quote.children ? `, ${plural(quote.children, 'child', 'children')}` : ''}`],
     ['Room or tent', quote.tent],
@@ -164,7 +217,7 @@ export default function QuoteConsole() {
             <h3 className="mt-6 text-3xl">Request sent. Thank you, {quote.name.trim().split(/\s+/)[0]}.</h3>
             <p className="mt-4 text-lg leading-relaxed text-mute">
               We have your {quote.days}-day {packageLabel(ctx)} for {plural(guests, 'guest')}
-              {pkg ? `, estimated at ${usd(total)}` : ''}. We will reply to {quote.email}.
+              {pricing ? `, estimated at ${usd(pricing.computedTotal)}` : ''}. We will reply to {quote.email}.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <a href={whatsappLink(quoteMessage(ctx))} target="_blank" rel="noreferrer" className="btn btn-ghost">
@@ -186,7 +239,7 @@ export default function QuoteConsole() {
             <div className="grid min-w-0 gap-6">
               <Panel n="01" title="Trip Parameters">
                 <Field id="q-package" label="Package">
-                  <select id="q-package" className="field" value={quote.packageId} onChange={(e) => selectPackage(e.target.value)}>
+                  <select id="q-package" className="field" value={quote.packageId} onChange={(e) => handlePackageChange(e.target.value)}>
                     <option value="" disabled>
                       Select a package
                     </option>
@@ -204,7 +257,7 @@ export default function QuoteConsole() {
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {styles.map((s) => (
-                      <button key={s} type="button" className="pill" aria-pressed={pkg?.style === s} onClick={() => selectStyle(s)}>
+                      <button key={s} type="button" className="pill" aria-pressed={activeStyle === s} onClick={() => handleStyleClick(s)}>
                         {s}
                       </button>
                     ))}
@@ -217,31 +270,43 @@ export default function QuoteConsole() {
                   <Switch label="My dates are flexible" checked={quote.flexible} onChange={(v) => set('flexible', v)} />
                 </div>
                 <Counter label="Days" hint={pkg ? `Usual length: ${pkg.days}` : 'Pick a package to see its usual length'} value={quote.days} min={LIMITS.days[0]} max={LIMITS.days[1]} onChange={(n) => set('days', n)} />
-                <div role="group" aria-labelledby="parks-label" aria-describedby="parks-hint">
-                  <div id="parks-label" className="font-semibold">
-                    Custom park selection
-                  </div>
-                  <p id="parks-hint" className="mt-1 mb-3 text-sm text-mute">
-                    Optional. Tick the parks you want and we will shape the route around them.
-                  </p>
-                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                    {parks.map((p) => {
-                      const on = quote.parks.includes(p.id)
-                      return (
-                        <label
-                          key={p.id}
-                          className={`flex cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 text-sm font-semibold transition-colors has-focus-visible:outline-2 has-focus-visible:outline-teal ${on ? 'border-teal/60 bg-teal/10' : 'border-white/12 bg-obsidian/50 hover:border-white/35'}`}
-                        >
-                          <input type="checkbox" name="parks" value={p.id} checked={on} onChange={() => togglePark(p.id)} className="sr-only" />
-                          <span className={`grid size-5 flex-none place-items-center rounded-md border transition-colors ${on ? 'border-teal bg-teal text-obsidian' : 'border-white/25'}`} aria-hidden="true">
-                            {on && <Check size={13} strokeWidth={3} />}
-                          </span>
-                          {p.name}
-                        </label>
-                      )
-                    })}
-                  </div>
-                </div>
+                <AnimatePresence initial={false}>
+                  {ctx.isCustom && (
+                    <motion.div
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: 'auto' }}
+                      exit={{ opacity: 0, height: 0 }}
+                      role="group"
+                      aria-labelledby="parks-label"
+                      aria-describedby="parks-hint"
+                      className="overflow-hidden"
+                    >
+                      <div id="parks-label" className="font-semibold">
+                        Custom park selection
+                      </div>
+                      <p id="parks-hint" className="mt-1 mb-3 text-sm text-mute">
+                        Optional. Tick the parks you want and we will shape the route around them.
+                      </p>
+                      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                        {parks.map((p) => {
+                          const on = quote.parks.includes(p.id)
+                          return (
+                            <label
+                              key={p.id}
+                              className={`flex cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 text-sm font-semibold transition-colors has-focus-visible:outline-2 has-focus-visible:outline-teal ${on ? 'border-teal/60 bg-teal/10' : 'border-white/12 bg-obsidian/50 hover:border-white/35'}`}
+                            >
+                              <input type="checkbox" name="parks" value={p.id} checked={on} onChange={() => togglePark(p.id)} className="sr-only" />
+                              <span className={`grid size-5 flex-none place-items-center rounded-md border transition-colors ${on ? 'border-teal bg-teal text-obsidian' : 'border-white/25'}`} aria-hidden="true">
+                                {on && <Check size={13} strokeWidth={3} />}
+                              </span>
+                              {p.name}
+                            </label>
+                          )
+                        })}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </Panel>
 
               <Panel n="02" title="Group & Setup">
@@ -309,92 +374,4 @@ export default function QuoteConsole() {
                   <Field id="q-name" label="Full name" error={errors.name}>
                     <input type="text" autoComplete="name" {...bind('name')} />
                   </Field>
-                  <Field id="q-email" label="Email" error={errors.email}>
-                    <input type="email" autoComplete="email" {...bind('email')} />
-                  </Field>
-                  <Field id="q-whatsapp" label="WhatsApp number" error={errors.whatsapp}>
-                    <input type="tel" autoComplete="tel" placeholder="+44 7700 900123" {...bind('whatsapp')} />
-                  </Field>
-                  <Field id="q-country" label="Country of residence" error={errors.country}>
-                    <input type="text" autoComplete="country-name" {...bind('country')} />
-                  </Field>
-                </div>
-                <Field id="q-notes" label="Notes" optional>
-                  <textarea rows={4} placeholder="Dietary needs, photography gear, lodge preferences" {...bind('notes')} />
-                </Field>
-              </Panel>
-            </div>
-
-            <aside aria-label="Live estimate" className="lg:sticky lg:top-24">
-              <div className="rounded-2xl border border-teal/35 bg-obsidian/80 p-6 shadow-[0_30px_90px_-40px_rgb(0_245_160/0.6)] backdrop-blur-xl">
-                <div className="flex items-center gap-3 text-sm font-semibold text-teal">
-                  <span className="pulse-dot" aria-hidden="true" />
-                  Live estimate
-                </div>
-                <p className="mt-4 font-display text-xl leading-tight font-semibold tracking-tight">{packageLabel(ctx)}</p>
-                <p className="mt-1 text-sm text-mute">{pkg ? pkg.style : ctx.isCustom ? 'Custom itinerary' : 'Choose a package to see an estimate'}</p>
-
-                <div className="mt-6 overflow-hidden font-mono text-5xl font-bold tracking-tighter tabular-nums text-amber" aria-live="polite" aria-atomic="true">
-                  <motion.span key={pkg ? total : 'none'} initial={{ y: 18, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }} className="block">
-                    {pkg ? usd(total) : '--'}
-                  </motion.span>
-                </div>
-                <p className="mt-2 font-mono text-[0.82rem] text-ink/90">
-                  {pkg
-                    ? `${usd(pkg.rate)} × ${plural(quote.days, 'day')} × ${plural(guests, 'guest')}`
-                    : ctx.isCustom
-                      ? 'Custom trips are priced in our reply'
-                      : 'No package selected'}
-                </p>
-
-                <dl className="mt-6 border-t border-white/12 pt-2 text-sm">
-                  {rows.map(([k, v]) => (
-                    <div key={k} className="flex justify-between gap-4 border-b border-white/8 py-2.5">
-                      <dt className="text-mute">{k}</dt>
-                      <dd className="text-right font-mono text-[0.82rem]">{v}</dd>
-                    </div>
-                  ))}
-                </dl>
-
-                <button type="submit" disabled={status === 'sending'} className="btn btn-primary mt-6 w-full px-3! disabled:opacity-70">
-                  {status === 'sending' ? (
-                    <>
-                      <LoaderCircle size={18} className="animate-spin" /> Sending
-                    </>
-                  ) : (
-                    <span>
-                      Request booking · <span className="font-mono">{usd(total)}</span>
-                    </span>
-                  )}
-                </button>
-                <a href={whatsappLink(quoteMessage(ctx))} target="_blank" rel="noreferrer" className="btn btn-ghost mt-3 w-full">
-                  <WhatsAppIcon /> Send via WhatsApp
-                </a>
-                {Object.keys(errors).length > 0 && (
-                  <p role="alert" className="mt-4 text-sm font-medium text-[#ff9d80]">
-                    {plural(Object.keys(errors).length, 'field needs', 'fields need')} attention before this can be sent.
-                  </p>
-                )}
-                {status === 'error' && (
-                  <p role="alert" className="mt-4 flex gap-2 text-sm font-medium text-[#ff9d80]">
-                    <TriangleAlert size={17} className="mt-0.5 flex-none" />
-                    <span>
-                      That did not send. Use WhatsApp above, or email{' '}
-                      <a className="underline" href={`mailto:${company.email}`}>
-                        {company.email}
-                      </a>
-                      . Your details are still here.
-                    </span>
-                  </p>
-                )}
-                <p className="mt-5 text-sm leading-relaxed text-mute">
-                  {RATES_ARE_DRAFT ? 'Based on draft guide rates. ' : ''}No payment is taken here. Child rates and add-ons are confirmed in our reply.
-                </p>
-              </div>
-            </aside>
-          </form>
-        )}
-      </div>
-    </section>
-  )
-}
+                  <Field id="

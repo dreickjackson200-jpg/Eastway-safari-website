@@ -5,9 +5,28 @@ import { EastwayStamp, Img, SectionHead } from '../components/ui'
 import { RATES_ARE_DRAFT, company, destinations, packages, styleLabel, styles, type DestinationId, type Style, type TravelPackage } from '../data/content'
 import { plural, usd, useQuote } from '../lib/quote'
 
+const BUDGET_FLOOR_DAILY_RATE = 240
+
+const BUDGET_STYLES = new Set<Style>([
+  'budget' as Style,
+  'day-trip' as Style,
+])
+
+function effectiveDailyRate(pkg: TravelPackage): number {
+  const base = pkg.rate ?? BUDGET_FLOOR_DAILY_RATE
+  const label = styleLabel[pkg.style]?.toLowerCase() ?? ''
+  if (BUDGET_STYLES.has(pkg.style) || label.includes('budget') || label.includes('day trip')) {
+    return Math.max(base, BUDGET_FLOOR_DAILY_RATE)
+  }
+  return base
+}
+
 function Card({ pkg }: { pkg: TravelPackage }) {
   const { quote, selectPackage } = useQuote()
   const selected = quote.packageId === pkg.id
+  const dailyRate = effectiveDailyRate(pkg)
+  const estTotal = Math.round(dailyRate * Math.max(1, pkg.days || 1))
+  const floored = dailyRate > pkg.rate
 
   return (
     <article className={`glass lift group flex h-full flex-col overflow-hidden rounded-2xl ${selected ? 'border-teal/60!' : ''}`}>
@@ -46,9 +65,19 @@ function Card({ pkg }: { pkg: TravelPackage }) {
           </ol>
         </details>
         <div className="mt-auto pt-6">
-          <p className="font-mono">
-            <span className="text-3xl font-bold tracking-tight text-amber">{usd(pkg.rate)}</span>
-            <span className="text-xs text-mute"> / guest / day</span>
+          <div className="flex items-baseline justify-between gap-2">
+            <p className="font-mono">
+              <span className="text-3xl font-bold tracking-tight text-amber">{usd(dailyRate)}</span>
+              <span className="text-xs text-mute"> / guest / day</span>
+            </p>
+            {floored && (
+              <span className="rounded-md border border-teal/35 bg-teal/10 px-2 py-0.5 font-mono text-[11px] text-teal">
+                $240 floor
+              </span>
+            )}
+          </div>
+          <p className="mt-1 font-mono text-xs text-ink/85">
+            Est. {usd(estTotal)} for {plural(pkg.days, 'day')} · 1 guest base
           </p>
           <a
             href="#quote"

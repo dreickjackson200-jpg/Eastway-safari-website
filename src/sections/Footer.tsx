@@ -1,5 +1,6 @@
 import { Mail, MapPin, Phone } from 'lucide-react'
 import { LogoFull } from '../components/Logo'
+import { TrustBadges } from '../components/TrustBadges'
 import { WhatsAppIcon } from '../components/ui'
 import { company } from '../data/content'
 import { whatsappLink } from '../lib/quote'
@@ -33,8 +34,9 @@ export default function Footer() {
           </address>
         </div>
       </div>
-      <div className="mx-auto max-w-7xl border-t border-white/10 px-5 py-6 text-sm text-mute sm:px-8">
+      <div className="mx-auto flex max-w-7xl flex-col gap-4 border-t border-white/10 px-5 py-6 text-sm text-mute sm:flex-row sm:items-center sm:justify-between sm:px-8">
         <p>© {new Date().getFullYear()} {company.name}</p>
+        <TrustBadges />
       </div>
     </footer>
   )

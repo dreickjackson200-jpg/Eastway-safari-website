@@ -21,7 +21,7 @@ export const company = {
   intro:
     'Safaris by Eastway Adventures is a locally run Arusha outfitter for private 4x4 safaris, day trips and Kilimanjaro climbs. Our motto is simple: your way, the EastWay. You set the pace, and the same small team plans, drives and guides every kilometre with you.',
   lovedIt: 'We have driven the Serengeti and the Ngorongoro Crater ourselves, and we loved every minute.',
-  getYourGuideUrl: 'https://www.getyourguide.com/s/?q=Eastway%20Adventures%20Arusha',
+  getYourGuideUrl: 'https://www.getyourguide.com/eastway-adventures-s307686/',
   tripadvisorUrl: 'https://www.tripadvisor.com/Search?q=Eastway%20Adventures%20Arusha',
 }
 

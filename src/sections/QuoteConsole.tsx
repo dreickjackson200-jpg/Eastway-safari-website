@@ -10,6 +10,57 @@ type Errors = Partial<Record<keyof Quote, string>>
 type Status = 'idle' | 'sending' | 'sent' | 'error'
 type SafariStyle = (typeof styles)[number]
 
+interface CountryOption {
+  code: string
+  name: string
+  dial: string
+}
+
+const COUNTRIES: CountryOption[] = [
+  { code: 'TZ', name: 'Tanzania', dial: '+255' },
+  { code: 'KE', name: 'Kenya', dial: '+254' },
+  { code: 'UG', name: 'Uganda', dial: '+256' },
+  { code: 'RW', name: 'Rwanda', dial: '+250' },
+  { code: 'ZA', name: 'South Africa', dial: '+27' },
+  { code: 'US', name: 'United States', dial: '+1' },
+  { code: 'GB', name: 'United Kingdom', dial: '+44' },
+  { code: 'CA', name: 'Canada', dial: '+1' },
+  { code: 'DE', name: 'Germany', dial: '+49' },
+  { code: 'FR', name: 'France', dial: '+33' },
+  { code: 'NL', name: 'Netherlands', dial: '+31' },
+  { code: 'IT', name: 'Italy', dial: '+39' },
+  { code: 'ES', name: 'Spain', dial: '+34' },
+  { code: 'CH', name: 'Switzerland', dial: '+41' },
+  { code: 'AT', name: 'Austria', dial: '+43' },
+  { code: 'BE', name: 'Belgium', dial: '+32' },
+  { code: 'SE', name: 'Sweden', dial: '+46' },
+  { code: 'NO', name: 'Norway', dial: '+47' },
+  { code: 'DK', name: 'Denmark', dial: '+45' },
+  { code: 'FI', name: 'Finland', dial: '+358' },
+  { code: 'IE', name: 'Ireland', dial: '+353' },
+  { code: 'PT', name: 'Portugal', dial: '+351' },
+  { code: 'PL', name: 'Poland', dial: '+48' },
+  { code: 'AU', name: 'Australia', dial: '+61' },
+  { code: 'NZ', name: 'New Zealand', dial: '+64' },
+  { code: 'AE', name: 'United Arab Emirates', dial: '+971' },
+  { code: 'SA', name: 'Saudi Arabia', dial: '+966' },
+  { code: 'QA', name: 'Qatar', dial: '+974' },
+  { code: 'IN', name: 'India', dial: '+91' },
+  { code: 'CN', name: 'China', dial: '+86' },
+  { code: 'JP', name: 'Japan', dial: '+81' },
+  { code: 'KR', name: 'South Korea', dial: '+82' },
+  { code: 'SG', name: 'Singapore', dial: '+65' },
+  { code: 'BR', name: 'Brazil', dial: '+55' },
+  { code: 'MX', name: 'Mexico', dial: '+52' },
+  { code: 'NG', name: 'Nigeria', dial: '+234' },
+  { code: 'GH', name: 'Ghana', dial: '+233' },
+  { code: 'ET', name: 'Ethiopia', dial: '+251' },
+  { code: 'EG', name: 'Egypt', dial: '+20' },
+  { code: 'MA', name: 'Morocco', dial: '+212' },
+  { code: 'IL', name: 'Israel', dial: '+972' },
+  { code: 'TR', name: 'Turkey', dial: '+90' },
+]
+
 const BUDGET_FLOOR_DAILY_RATE = 240
 const WEB3FORMS_ACCESS_KEY =
   import.meta.env.VITE_WEB3FORMS_KEY ?? '19557983-11c5-4408-a252-e6ffae16431d'
@@ -48,6 +99,17 @@ const today = () => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
 
+function splitDial(raw: string): { dial: string; local: string } {
+  const trimmed = raw.trim()
+  if (!trimmed) return { dial: '+255', local: '' }
+  const sorted = [...COUNTRIES].sort((a, b) => b.dial.length - a.dial.length)
+  const matched = sorted.find((c) => trimmed.startsWith(c.dial))
+  if (matched) {
+    return { dial: matched.dial, local: trimmed.slice(matched.dial.length).trim() }
+  }
+  return { dial: '+255', local: trimmed.replace(/^\+\d+\s*/, '') }
+}
+
 function validate(q: Quote): Errors {
   const e: Errors = {}
   if (!q.startDate) e.startDate = q.flexible ? 'Pick a rough start date. We know it can move.' : 'Pick a start date.'
@@ -55,8 +117,8 @@ function validate(q: Quote): Errors {
   if (q.children > 0 && !q.childAges.trim()) e.childAges = 'Add each child’s age.'
   if (!q.name.trim()) e.name = 'Add your name.'
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(q.email.trim())) e.email = 'Add an email address we can reply to.'
-  if (!/^\+[\d\s()-]{7,}$/.test(q.whatsapp.trim())) e.whatsapp = 'Start with your country code, for example +44.'
-  if (!q.country.trim()) e.country = 'Add your country of residence.'
+  if (!/^\+\d[\d\s()-]{6,}$/.test(q.whatsapp.trim())) e.whatsapp = 'Select a country code and enter your WhatsApp number.'
+  if (!q.country.trim()) e.country = 'Select your country of residence.'
   return e
 }
 
@@ -94,7 +156,10 @@ function Field({ id, label, optional, error, children }: { id: string; label: st
 export default function QuoteConsole() {
   const ctx = useQuote()
   const { quote, pkg, guests, total, set, selectPackage, selectStyle, toggleAddOn, togglePark } = ctx
+  const initialPhone = splitDial(quote.whatsapp)
   const [selectedStyle, setSelectedStyle] = useState<string>(pkg?.style ?? styles[0] ?? 'Private 4x4')
+  const [dialCode, setDialCode] = useState<string>(initialPhone.dial)
+  const [whatsappLocal, setWhatsappLocal] = useState<string>(initialPhone.local)
   const [errors, setErrors] = useState<Errors>({})
   const [status, setStatus] = useState<Status>('idle')
   const form = useRef<HTMLFormElement>(null)
@@ -138,7 +203,22 @@ export default function QuoteConsole() {
     selectStyle(styleName)
   }
 
-  const bind = (key: 'startDate' | 'childAges' | 'flight' | 'name' | 'email' | 'whatsapp' | 'country' | 'notes') => ({
+  const syncWhatsApp = (nextDial: string, nextLocal: string) => {
+    const cleaned = nextLocal.replace(/[^\d\s()-]/g, '').trimStart()
+    setDialCode(nextDial)
+    setWhatsappLocal(cleaned)
+    set('whatsapp', cleaned ? `${nextDial}${cleaned.replace(/\s+/g, '')}` : '')
+    if (errors.whatsapp) setErrors(({ whatsapp: _, ...rest }) => rest)
+  }
+
+  const handleCountryChange = (countryName: string) => {
+    set('country', countryName)
+    if (errors.country) setErrors(({ country: _, ...rest }) => rest)
+    const found = COUNTRIES.find((c) => c.name === countryName)
+    if (found) syncWhatsApp(found.dial, whatsappLocal)
+  }
+
+  const bind = (key: 'startDate' | 'childAges' | 'flight' | 'name' | 'email' | 'country' | 'notes') => ({
     id: `q-${key}`,
     value: quote[key],
     'aria-invalid': errors[key] ? true : undefined,
@@ -180,6 +260,7 @@ export default function QuoteConsole() {
       botcheck: honeypot,
       name: quote.name.trim(),
       email: quote.email.trim(),
+      'country-code': dialCode,
       whatsapp: quote.whatsapp.trim(),
       country: quote.country.trim(),
       package: packageLabel(ctx),
@@ -418,11 +499,49 @@ export default function QuoteConsole() {
                   <Field error={errors.email} id="q-email" label="Email">
                     <input type="email" autoComplete="email" {...bind('email')} />
                   </Field>
-                  <Field error={errors.whatsapp} id="q-whatsapp" label="WhatsApp number">
-                    <input type="tel" autoComplete="tel" placeholder="+44 7700 900123" {...bind('whatsapp')} />
-                  </Field>
                   <Field error={errors.country} id="q-country" label="Country of residence">
-                    <input type="text" autoComplete="country-name" {...bind('country')} />
+                    <select
+                      id="q-country"
+                      className="field"
+                      value={quote.country}
+                      aria-invalid={errors.country ? true : undefined}
+                      aria-describedby={errors.country ? 'q-country-error' : undefined}
+                      onChange={(e) => handleCountryChange(e.target.value)}
+                    >
+                      <option value="">Select your country</option>
+                      {COUNTRIES.map((c) => (
+                        <option key={c.name} value={c.name}>
+                          {c.name} ({c.dial})
+                        </option>
+                      ))}
+                    </select>
+                  </Field>
+                  <Field error={errors.whatsapp} id="q-whatsapp" label="WhatsApp number">
+                    <div className="flex gap-2">
+                      <select
+                        aria-label="Country calling code"
+                        className="field w-32 flex-none"
+                        value={dialCode}
+                        onChange={(e) => syncWhatsApp(e.target.value, whatsappLocal)}
+                      >
+                        {COUNTRIES.map((c) => (
+                          <option key={`${c.code}-${c.name}`} value={c.dial}>
+                            {c.code} {c.dial}
+                          </option>
+                        ))}
+                      </select>
+                      <input
+                        id="q-whatsapp"
+                        type="tel"
+                        autoComplete="tel-national"
+                        placeholder="755 745 250"
+                        className="field min-w-0 flex-1"
+                        value={whatsappLocal}
+                        aria-invalid={errors.whatsapp ? true : undefined}
+                        aria-describedby={errors.whatsapp ? 'q-whatsapp-error' : undefined}
+                        onChange={(e) => syncWhatsApp(dialCode, e.target.value)}
+                      />
+                    </div>
                   </Field>
                 </div>
                 <Field id="q-notes" label="Notes" optional>

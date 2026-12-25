@@ -23,8 +23,8 @@ const STYLE_DAILY_RATES: Record<string, number> = {
   'Private 4x4': 299,
   'Day Trips': 219,
   'Day trip': 219,
-  'Budget Camping': 201,
-  'Budget camping': 201,
+  'Budget Camping': 240,
+  'Budget camping': 240,
   'Mid-Range Lodge': 340,
   'Mid-range lodge': 340,
   Luxury: 713,
@@ -97,6 +97,12 @@ export default function QuoteConsole() {
 
   const activeStyle = pkg?.style ?? selectedStyle
   const tentMultiplier = TENT_MULTIPLIER[quote.tent] ?? 1
+
+  const customParks = useMemo(() => {
+    const hasZanzibar = parks.some((p) => String(p.id).toLowerCase() === 'zanzibar' || p.name.toLowerCase().includes('zanzibar'))
+    if (hasZanzibar) return parks
+    return [...parks, { id: 'zanzibar' as (typeof parks)[number]['id'], name: 'Zanzibar' }]
+  }, [])
 
   const pricing = useMemo(() => {
     const hasSelection = Boolean(pkg || ctx.isCustom)
@@ -243,12 +249,12 @@ export default function QuoteConsole() {
                     <option value="" disabled>
                       Select a package
                     </option>
+                    <option value={CUSTOM_PACKAGE}>Custom trip</option>
                     {packages.map((p) => (
                       <option key={p.id} value={p.id}>
                         {p.name}, {plural(p.days, 'day')}, {usd(p.rate)}/day
                       </option>
                     ))}
-                    <option value={CUSTOM_PACKAGE}>Custom trip</option>
                   </select>
                 </Field>
                 <div role="group" aria-labelledby="style-label">
@@ -295,7 +301,7 @@ export default function QuoteConsole() {
                         Optional. Tick the parks you want and we will shape the route around them.
                       </p>
                       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                        {parks.map((p) => {
+                        {customParks.map((p) => {
                           const on = quote.parks.includes(p.id)
                           return (
                             <label

@@ -10,6 +10,8 @@ type Errors = Partial<Record<keyof Quote, string>>
 type Status = 'idle' | 'sending' | 'sent' | 'error'
 type SafariStyle = (typeof styles)[number]
 
+const BUDGET_FLOOR_DAILY_RATE = 240
+
 const addOnIcons: Record<AddOnId, typeof Users> = {
   transfer: PlaneLanding,
   balloon: Sunrise,
@@ -21,10 +23,10 @@ const addOnIcons: Record<AddOnId, typeof Users> = {
 
 const STYLE_DAILY_RATES: Record<string, number> = {
   'Private 4x4': 299,
-  'Day Trips': 219,
-  'Day trip': 219,
-  'Budget Camping': 240,
-  'Budget camping': 240,
+  'Day Trips': BUDGET_FLOOR_DAILY_RATE,
+  'Day trip': BUDGET_FLOOR_DAILY_RATE,
+  'Budget Camping': BUDGET_FLOOR_DAILY_RATE,
+  'Budget camping': BUDGET_FLOOR_DAILY_RATE,
   'Mid-Range Lodge': 340,
   'Mid-range lodge': 340,
   Luxury: 713,
@@ -110,13 +112,15 @@ export default function QuoteConsole() {
 
     const safeDays = Math.max(1, quote.days || 1)
     const effectiveGuests = Math.max(1, quote.adults + quote.children * 0.65)
+    const styleRate = Math.max(STYLE_DAILY_RATES[activeStyle] ?? BUDGET_FLOOR_DAILY_RATE, BUDGET_FLOOR_DAILY_RATE)
     const rate = ctx.isCustom
-      ? (STYLE_DAILY_RATES[activeStyle] ?? 240)
-      : (pkg?.rate ?? STYLE_DAILY_RATES[activeStyle] ?? 240)
+      ? styleRate
+      : Math.max(pkg?.rate ?? BUDGET_FLOOR_DAILY_RATE, BUDGET_FLOOR_DAILY_RATE)
 
+    const packageFloorTotal = rate * safeDays * Math.max(1, guests)
     const computedTotal = ctx.isCustom
       ? Math.round(rate * safeDays * effectiveGuests * tentMultiplier)
-      : Math.round((total || rate * safeDays * Math.max(1, guests)) * tentMultiplier)
+      : Math.round(Math.max(total || 0, packageFloorTotal) * tentMultiplier)
 
     return { rate, safeDays, computedTotal }
   }, [pkg, ctx.isCustom, quote.days, quote.adults, quote.children, guests, activeStyle, tentMultiplier, total])
@@ -250,11 +254,14 @@ export default function QuoteConsole() {
                       Select a package
                     </option>
                     <option value={CUSTOM_PACKAGE}>Custom trip</option>
-                    {packages.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.name}, {plural(p.days, 'day')}, {usd(p.rate)}/day
-                      </option>
-                    ))}
+                    {packages.map((p) => {
+                      const floorRate = Math.max(p.rate ?? BUDGET_FLOOR_DAILY_RATE, BUDGET_FLOOR_DAILY_RATE)
+                      return (
+                        <option key={p.id} value={p.id}>
+                          {p.name}, {plural(p.days, 'day')}, {usd(floorRate)}/day
+                        </option>
+                      )
+                    })}
                   </select>
                 </Field>
                 <div role="group" aria-labelledby="style-label">

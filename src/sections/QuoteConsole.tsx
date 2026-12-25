@@ -6,7 +6,7 @@ import { Counter, Reveal, SectionHead, Switch, WhatsAppIcon } from '../component
 import { RATES_ARE_DRAFT, addOns, company, packages, parks, styles, tents, type AddOnId } from '../data/content'
 import { CUSTOM_PACKAGE, LIMITS, addOnNames, formatDate, packageLabel, parkNames, plural, quoteMessage, usd, useQuote, whatsappLink, type Quote } from '../lib/quote'
 
-type Errors = Partial<Record<keyof Quote, string>>
+type Errors = Partial<Record<keyof Quote, string">>
 type Status = 'idle' | 'sending' | 'sent' | 'error'
 
 const addOnIcons: Record<AddOnId, typeof Users> = {
@@ -125,7 +125,6 @@ export default function QuoteConsole() {
     selectStyle(styleName)
   }
 
-  /** Text-like inputs share value, change handler and error wiring. */
   const bind = (key: 'startDate' | 'childAges' | 'flight' | 'name' | 'email' | 'whatsapp' | 'country' | 'notes') => ({
     id: `q-${key}`,
     value: quote[key],
@@ -197,7 +196,7 @@ export default function QuoteConsole() {
     <section id="quote" className="relative">
       <div aria-hidden="true" className="absolute inset-0">
         <div className="sticky top-0 h-svh">
-          <BackgroundVideo name="sunset-tree" position="60% 50%" />
+          <BackgroundVideo name="sunset-tree" position="60% 50%"/>
           <div className="absolute inset-0 bg-obsidian/60" />
           <div className="scanlines absolute inset-0" />
         </div>
@@ -212,7 +211,7 @@ export default function QuoteConsole() {
         {status === 'sent' ? (
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} role="status" className="glass-deep mt-12 max-w-2xl rounded-2xl p-8 sm:p-10">
             <span className="grid size-14 place-items-center rounded-full bg-teal text-obsidian">
-              <Check size={28} strokeWidth={2.6} />
+              <Check size="{28}" strokeWidth="{2.6}"/>
             </span>
             <h3 className="mt-6 text-3xl">Request sent. Thank you, {quote.name.trim().split(/\s+/)[0]}.</h3>
             <p className="mt-4 text-lg leading-relaxed text-mute">
@@ -221,7 +220,7 @@ export default function QuoteConsole() {
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <a href={whatsappLink(quoteMessage(ctx))} target="_blank" rel="noreferrer" className="btn btn-ghost">
-                <WhatsAppIcon /> Continue on WhatsApp
+                <WhatsAppIcon/> Continue on WhatsApp
               </a>
               <button type="button" className="btn btn-ghost" onClick={() => setStatus('idle')}>
                 Edit and send again
@@ -264,13 +263,13 @@ export default function QuoteConsole() {
                   </div>
                 </div>
                 <div className="grid gap-6 md:grid-cols-2 md:items-end">
-                  <Field id="q-startDate" label="Start date" error={errors.startDate}>
+                  <Field error="{errors.startDate}" id="q-startDate" label="Start date">
                     <input type="date" min={today()} {...bind('startDate')} />
                   </Field>
-                  <Switch label="My dates are flexible" checked={quote.flexible} onChange={(v) => set('flexible', v)} />
+                  <Switch checked="{quote.flexible}" label="My dates are flexible" onChange="{(v)"> set('flexible', v)} />
                 </div>
-                <Counter label="Days" hint={pkg ? `Usual length: ${pkg.days}` : 'Pick a package to see its usual length'} value={quote.days} min={LIMITS.days[0]} max={LIMITS.days[1]} onChange={(n) => set('days', n)} />
-                <AnimatePresence initial={false}>
+                <Counter ${pkg.days}` 'Pick : ? `Usual a hint="{pkg" its label="Days" length'} length: max="{LIMITS.days[1]}" min="{LIMITS.days[0]}" onChange="{(n)" package see to usual value="{quote.days}"> set('days', n)} />
+                <AnimatePresence initial="{false}">
                   {ctx.isCustom && (
                     <motion.div
                       initial={{ opacity: 0, height: 0 }}
@@ -297,7 +296,7 @@ export default function QuoteConsole() {
                             >
                               <input type="checkbox" name="parks" value={p.id} checked={on} onChange={() => togglePark(p.id)} className="sr-only" />
                               <span className={`grid size-5 flex-none place-items-center rounded-md border transition-colors ${on ? 'border-teal bg-teal text-obsidian' : 'border-white/25'}`} aria-hidden="true">
-                                {on && <Check size={13} strokeWidth={3} />}
+                                {on && <Check size="{13}" strokeWidth="{3}"/>}
                               </span>
                               {p.name}
                             </label>
@@ -311,13 +310,13 @@ export default function QuoteConsole() {
 
               <Panel n="02" title="Group & Setup">
                 <div className="grid gap-4 md:grid-cols-2">
-                  <Counter label="Adults" value={quote.adults} min={LIMITS.adults[0]} max={LIMITS.adults[1]} onChange={(n) => set('adults', n)} />
-                  <Counter label="Children" hint="Under 16" value={quote.children} min={LIMITS.children[0]} max={LIMITS.children[1]} onChange={(n) => set('children', n)} />
+                  <Counter label="Adults" max="{LIMITS.adults[1]}" min="{LIMITS.adults[0]}" onChange="{(n)" value="{quote.adults}"> set('adults', n)} />
+                  <Counter hint="Under 16" label="Children" max="{LIMITS.children[1]}" min="{LIMITS.children[0]}" onChange="{(n)" value="{quote.children}"> set('children', n)} />
                 </div>
-                <AnimatePresence initial={false}>
+                <AnimatePresence initial="{false}">
                   {quote.children > 0 && (
                     <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
-                      <Field id="q-childAges" label="Children’s ages" error={errors.childAges}>
+                      <Field error="{errors.childAges}" id="q-childAges" label="Children’s ages">
                         <input type="text" placeholder="7, 11" {...bind('childAges')} />
                       </Field>
                     </motion.div>
@@ -351,13 +350,13 @@ export default function QuoteConsole() {
                         onClick={() => toggleAddOn(a.id)}
                         className={`flex items-center gap-4 rounded-xl border p-4 text-left transition duration-200 active:scale-[0.98] ${on ? 'border-teal/60 bg-teal/10' : 'border-white/12 bg-obsidian/50 hover:border-white/35'}`}
                       >
-                        <Icon size={24} strokeWidth={1.6} className={`flex-none transition-colors ${on ? 'text-teal' : 'text-mute'}`} aria-hidden="true" />
+                        <Icon ${on 'text-mute'}`} 'text-teal' : ? aria-hidden="true" className="{`flex-none" size="{24}" strokeWidth="{1.6}" transition-colors/>
                         <span className="flex-1">
                           <span className="block leading-snug font-semibold">{a.name}</span>
                           <span className="mt-0.5 block text-sm text-mute">{a.detail}</span>
                         </span>
                         <span className={`grid size-6 flex-none place-items-center rounded-md border transition-colors ${on ? 'border-teal bg-teal text-obsidian' : 'border-white/25'}`} aria-hidden="true">
-                          {on && <Check size={15} strokeWidth={3} />}
+                          {on && <Check size="{15}" strokeWidth="{3}"/>}
                         </span>
                       </button>
                     )
@@ -371,7 +370,99 @@ export default function QuoteConsole() {
 
               <Panel n="04" title="Guest Details">
                 <div className="grid gap-6 md:grid-cols-2">
-                  <Field id="q-name" label="Full name" error={errors.name}>
+                  <Field error="{errors.name}" id="q-name" label="Full name">
                     <input type="text" autoComplete="name" {...bind('name')} />
                   </Field>
-                  <Field id="
+                  <Field error="{errors.email}" id="q-email" label="Email">
+                    <input type="email" autoComplete="email" {...bind('email')} />
+                  </Field>
+                  <Field error="{errors.whatsapp}" id="q-whatsapp" label="WhatsApp number">
+                    <input type="tel" autoComplete="tel" placeholder="+44 7700 900123" {...bind('whatsapp')} />
+                  </Field>
+                  <Field error="{errors.country}" id="q-country" label="Country of residence">
+                    <input type="text" autoComplete="country-name" {...bind('country')} />
+                  </Field>
+                </div>
+                <Field id="q-notes" label="Notes" optional>
+                  <textarea rows={4} placeholder="Dietary needs, photography gear, lodge preferences" {...bind('notes')} />
+                </Field>
+              </Panel>
+            </div>
+
+            <aside aria-label="Live estimate" className="lg:sticky lg:top-24">
+              <div className="rounded-2xl border border-teal/35 bg-obsidian/80 p-6 shadow-[0_30px_90px_-40px_rgb(0_245_160/0.6)] backdrop-blur-xl">
+                <div className="flex items-center gap-3 text-sm font-semibold text-teal">
+                  <span className="pulse-dot" aria-hidden="true" />
+                  Live estimate
+                </div>
+                <p className="mt-4 font-display text-xl leading-tight font-semibold tracking-tight">{packageLabel(ctx)}</p>
+                <p className="mt-1 text-sm text-mute">{activeStyle}</p>
+
+                <div className="mt-6 overflow-hidden font-mono text-5xl font-bold tracking-tighter tabular-nums text-amber" aria-live="polite" aria-atomic="true">
+                  <motion.span
+                    key={pricing ? `${pricing.computedTotal}-${activeStyle}-${quote.tent}` : 'none'}
+                    initial={{ y: 18, opacity: 0 }}
+                    animate={{ y: 0, opacity: 1 }}
+                    transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                    className="block"
+                  >
+                    {pricing ? usd(pricing.computedTotal) : '--'}
+                  </motion.span>
+                </div>
+                <p className="mt-2 font-mono text-[0.82rem] text-ink/90">
+                  {pricing
+                    ? `${usd(pricing.rate)}/day × ${pricing.safeDays}d · ${tentMultiplier}× ${quote.tent}`
+                    : 'No package selected'}
+                </p>
+
+                <dl className="mt-6 border-t border-white/12 pt-2 text-sm">
+                  {rows.map(([k, v]) => (
+                    <div key={k} className="flex justify-between gap-4 border-b border-white/8 py-2.5">
+                      <dt className="text-mute">{k}</dt>
+                      <dd className="text-right font-mono text-[0.82rem]">{v}</dd>
+                    </div>
+                  ))}
+                </dl>
+
+                <button type="submit" disabled={status === 'sending'} className="btn btn-primary mt-6 w-full px-3! disabled:opacity-70">
+                  {status === 'sending' ? (
+                    <>
+                      <LoaderCircle className="animate-spin" size="{18}"/> Sending
+                    </>
+                  ) : (
+                    <span>
+                      Request booking · <span className="font-mono">{pricing ? usd(pricing.computedTotal) : '$0'}</span>
+                    </span>
+                  )}
+                </button>
+                <a href={whatsappLink(quoteMessage(ctx))} target="_blank" rel="noreferrer" className="btn btn-ghost mt-3 w-full">
+                  <WhatsAppIcon/> Send via WhatsApp
+                </a>
+                {Object.keys(errors).length > 0 && (
+                  <p role="alert" className="mt-4 text-sm font-medium text-[#ff9d80]">
+                    {plural(Object.keys(errors).length, 'field needs', 'fields need')} attention before this can be sent.
+                  </p>
+                )}
+                {status === 'error' && (
+                  <p role="alert" className="mt-4 flex gap-2 text-sm font-medium text-[#ff9d80]">
+                    <TriangleAlert className="mt-0.5 flex-none" size="{17}"/>
+                    <span>
+                      That did not send. Use WhatsApp above, or email{' '}
+                      <a className="underline" href={`mailto:${company.email}`}>
+                        {company.email}
+                      </a>
+                      . Your details are still here.
+                    </span>
+                  </p>
+                )}
+                <p className="mt-5 text-sm leading-relaxed text-mute">
+                  {RATES_ARE_DRAFT ? 'Based on draft guide rates. ' : ''}No payment is taken here. Child rates and add-ons are confirmed in our reply.
+                </p>
+              </div>
+            </aside>
+          </form>
+        )}
+      </div>
+    </section>
+  )
+}

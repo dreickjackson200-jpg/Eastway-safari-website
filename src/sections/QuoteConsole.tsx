@@ -11,6 +11,8 @@ type Status = 'idle' | 'sending' | 'sent' | 'error'
 type SafariStyle = (typeof styles)[number]
 
 const BUDGET_FLOOR_DAILY_RATE = 240
+const WEB3FORMS_ACCESS_KEY =
+  import.meta.env.VITE_WEB3FORMS_KEY ?? '19557983-11c5-4408-a252-e6ffae16431d'
 
 const addOnIcons: Record<AddOnId, typeof Users> = {
   transfer: PlaneLanding,
@@ -161,9 +163,21 @@ export default function QuoteConsole() {
     }
     setStatus('sending')
     const honeypot = (form.current?.elements.namedItem('bot-field') as HTMLInputElement | null)?.value ?? ''
-    const body = new URLSearchParams({
-      'form-name': 'booking-request',
-      'bot-field': honeypot,
+    if (honeypot.trim()) {
+      setStatus('sent')
+      return
+    }
+
+    const estimateText = pricing
+      ? `${usd(pricing.computedTotal)} (${usd(pricing.rate)} x ${pricing.safeDays} days x ${tentMultiplier}x ${quote.tent})`
+      : 'Priced in reply'
+
+    const payload = {
+      access_key: WEB3FORMS_ACCESS_KEY,
+      subject: `Quote Request: ${packageLabel(ctx)} — ${quote.name.trim()}`,
+      from_name: company.name,
+      replyto: quote.email.trim(),
+      botcheck: honeypot,
       name: quote.name.trim(),
       email: quote.email.trim(),
       whatsapp: quote.whatsapp.trim(),
@@ -175,21 +189,23 @@ export default function QuoteConsole() {
       days: String(quote.days),
       adults: String(quote.adults),
       children: String(quote.children),
-      'children-ages': quote.children ? quote.childAges.trim() : '',
+      'children-ages': quote.children ? quote.childAges.trim() : 'N/A',
       accommodation: quote.tent,
       'add-ons': addOnNames(quote.addOns).join(', ') || 'None',
       parks: ctx.isCustom ? parkNames(quote.parks).join(', ') || 'None' : 'Package route',
-      flight: quote.flight.trim(),
-      estimate: pricing ? `${usd(pricing.computedTotal)} (${usd(pricing.rate)} x ${pricing.safeDays} days x ${tentMultiplier}x ${quote.tent})` : 'Priced in reply',
-      notes: quote.notes.trim(),
-    })
+      flight: quote.flight.trim() || 'N/A',
+      estimate: estimateText,
+      notes: quote.notes.trim() || 'None',
+    }
+
     try {
-      const res = await fetch('/__forms.html', {
+      const res = await fetch('https://api.web3forms.com/submit', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: body.toString(),
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(payload),
       })
-      setStatus(res.ok ? 'sent' : 'error')
+      const data = await res.json().catch(() => null)
+      setStatus(res.ok && data?.success ? 'sent' : 'error')
     } catch {
       setStatus('error')
     }

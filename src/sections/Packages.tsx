@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowRight, Check, ChevronDown, ExternalLink, X } from 'lucide-react'
 import { EastwayStamp, Img, SectionHead } from '../components/ui'
+import { TrustBadges } from '../components/TrustBadges'
 import { RATES_ARE_DRAFT, company, destinations, packages, styleLabel, styles, type DestinationId, type Style, type TravelPackage } from '../data/content'
 import { plural, usd, useQuote } from '../lib/quote'
 
@@ -111,72 +112,8 @@ function GetYourGuideCard() {
           Browse our tours and day trips on GetYourGuide and book them there.
         </p>
       </div>
-      <a
-        href={company.getYourGuideUrl}
-        target="_blank"
-        rel="noreferrer"
-        aria-label="Book from GetYourGuide (opens in a new tab)"
-        className="btn btn-light w-full"
-      >
-        Book from GetYourGuide <ExternalLink size={16} aria-hidden="true" />
-      </a>
-    </article>
-  )
-}
-
-export default function Packages({ stop, clearStop }: { stop: DestinationId | null; clearStop: () => void }) {
-  const [style, setStyle] = useState<Style | null>(null)
-  const byStop = useMemo(() => packages.filter((p) => !stop || p.stops.includes(stop)), [stop])
-  const active = style && byStop.some((p) => p.style === style) ? style : null
-  const shown = byStop.filter((p) => !active || p.style === active)
-  const stopName = destinations.find((d) => d.id === stop)?.name
-
-  return (
-    <section id="packages" className="mx-auto max-w-7xl px-5 py-24 sm:px-8 lg:py-32">
-      <SectionHead title="Pick a route, then change it.">
-        Eight starting points out of Arusha. Every one can be made longer, shorter, or moved to suit your flights.
-      </SectionHead>
-
-      {RATES_ARE_DRAFT && (
-        <p className="mt-6 inline-flex items-start gap-3 rounded-xl border border-amber/35 bg-amber/10 px-4 py-3 text-sm text-ink">
-          <span className="mt-1.5 size-2 flex-none rounded-full bg-amber" aria-hidden="true" />
-          Draft itineraries and guide rates. Eastway confirms the final price before you pay anything.
-        </p>
-      )}
-
-      <div role="group" aria-label="Filter packages by style" className="no-bar -mx-5 mt-8 flex gap-2 overflow-x-auto px-5 py-1 sm:mx-0 sm:flex-wrap sm:px-0">
-        <button type="button" className="pill" aria-pressed={!active} onClick={() => setStyle(null)}>
-          All
-        </button>
-        {styles
-          .filter((s) => byStop.some((p) => p.style === s))
-          .map((s) => (
-            <button key={s} type="button" className="pill" aria-pressed={active === s} onClick={() => setStyle(s)}>
-              {styleLabel[s]}
-            </button>
-          ))}
-        {stopName && (
-          <button type="button" onClick={clearStop} className="pill flex items-center gap-2 border-lava/60! text-[#ffa36b]!" aria-label={`Remove destination filter: ${stopName}`}>
-            {stopName} <X size={15} />
-          </button>
-        )}
-      </div>
-      <p className="sr-only" aria-live="polite">
-        {plural(shown.length, 'package')} shown
-      </p>
-
-      <ul className="mt-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-        <AnimatePresence mode="popLayout" initial={false}>
-          {shown.map((pkg) => (
-            <motion.li key={pkg.id} layout initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.96 }} transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}>
-              <Card pkg={pkg} />
-            </motion.li>
-          ))}
-          <motion.li key="getyourguide" layout transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}>
-            <GetYourGuideCard />
-          </motion.li>
-        </AnimatePresence>
-      </ul>
-    </section>
-  )
-}
+      <div className="grid gap-4">
+        <TrustBadges compact />
+        <a
+          href={company.getYourGuideUrl}
+          target

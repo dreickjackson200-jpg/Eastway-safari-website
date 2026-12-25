@@ -8,6 +8,7 @@ import { CUSTOM_PACKAGE, LIMITS, addOnNames, formatDate, packageLabel, parkNames
 
 type Errors = Partial<Record<keyof Quote, string>>
 type Status = 'idle' | 'sending' | 'sent' | 'error'
+type SafariStyle = (typeof styles)[number]
 
 const addOnIcons: Record<AddOnId, typeof Users> = {
   transfer: PlaneLanding,
@@ -120,7 +121,7 @@ export default function QuoteConsole() {
     if (matched?.style) setSelectedStyle(matched.style)
   }
 
-  const handleStyleClick = (styleName: string) => {
+  const handleStyleClick = (styleName: SafariStyle) => {
     setSelectedStyle(styleName)
     selectStyle(styleName)
   }
@@ -256,7 +257,7 @@ export default function QuoteConsole() {
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {styles.map((s) => (
-                      <button key={s} type="button" className="pill" aria-pressed={activeStyle === s} onClick={() => handleStyleClick(s)}>
+                      <button key={s} type="button" className="pill" aria-pressed={activeStyle === s} onClick={() => handleStyleClick(s as SafariStyle)}>
                         {s}
                       </button>
                     ))}
@@ -290,191 +291,4 @@ export default function QuoteConsole() {
                       <div id="parks-label" className="font-semibold">
                         Custom park selection
                       </div>
-                      <p id="parks-hint" className="mt-1 mb-3 text-sm text-mute">
-                        Optional. Tick the parks you want and we will shape the route around them.
-                      </p>
-                      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                        {parks.map((p) => {
-                          const on = quote.parks.includes(p.id)
-                          return (
-                            <label
-                              key={p.id}
-                              className={`flex cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 text-sm font-semibold transition-colors has-focus-visible:outline-2 has-focus-visible:outline-teal ${on ? 'border-teal/60 bg-teal/10' : 'border-white/12 bg-obsidian/50 hover:border-white/35'}`}
-                            >
-                              <input type="checkbox" name="parks" value={p.id} checked={on} onChange={() => togglePark(p.id)} className="sr-only" />
-                              <span className={`grid size-5 flex-none place-items-center rounded-md border transition-colors ${on ? 'border-teal bg-teal text-obsidian' : 'border-white/25'}`} aria-hidden="true">
-                                {on && <Check size={13} strokeWidth={3} />}
-                              </span>
-                              {p.name}
-                            </label>
-                          )
-                        })}
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </Panel>
-
-              <Panel n="02" title="Group & Setup">
-                <div className="grid gap-4 md:grid-cols-2">
-                  <Counter label="Adults" max={LIMITS.adults[1]} min={LIMITS.adults[0]} onChange={(n) => set('adults', n)} value={quote.adults} />
-                  <Counter hint="Under 16" label="Children" max={LIMITS.children[1]} min={LIMITS.children[0]} onChange={(n) => set('children', n)} value={quote.children} />
-                </div>
-                <AnimatePresence initial={false}>
-                  {quote.children > 0 && (
-                    <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
-                      <Field error={errors.childAges} id="q-childAges" label="Children’s ages">
-                        <input type="text" placeholder="7, 11" {...bind('childAges')} />
-                      </Field>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-                <div role="radiogroup" aria-labelledby="tent-label">
-                  <div id="tent-label" className="mb-3 font-semibold">
-                    Room or tent
-                  </div>
-                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                    {tents.map((t) => (
-                      <label key={t} className="pill grid place-items-center rounded-xl!">
-                        <input type="radio" name="tent" value={t} checked={quote.tent === t} onChange={() => set('tent', t)} className="sr-only" />
-                        {t}
-                      </label>
-                    ))}
-                  </div>
-                </div>
-              </Panel>
-
-              <Panel n="03" title="Mission Add-Ons">
-                <div className="grid gap-3 sm:grid-cols-2">
-                  {addOns.map((a) => {
-                    const Icon = addOnIcons[a.id]
-                    const on = quote.addOns.includes(a.id)
-                    return (
-                      <button
-                        key={a.id}
-                        type="button"
-                        aria-pressed={on}
-                        onClick={() => toggleAddOn(a.id)}
-                        className={`flex items-center gap-4 rounded-xl border p-4 text-left transition duration-200 active:scale-[0.98] ${on ? 'border-teal/60 bg-teal/10' : 'border-white/12 bg-obsidian/50 hover:border-white/35'}`}
-                      >
-                        <Icon
-                          aria-hidden="true"
-                          className={`flex-none transition-colors ${on ? 'text-teal' : 'text-mute'}`}
-                          size={24}
-                          strokeWidth={1.6}
-                        />
-                        <span className="flex-1">
-                          <span className="block leading-snug font-semibold">{a.name}</span>
-                          <span className="mt-0.5 block text-sm text-mute">{a.detail}</span>
-                        </span>
-                        <span className={`grid size-6 flex-none place-items-center rounded-md border transition-colors ${on ? 'border-teal bg-teal text-obsidian' : 'border-white/25'}`} aria-hidden="true">
-                          {on && <Check size={15} strokeWidth={3} />}
-                        </span>
-                      </button>
-                    )
-                  })}
-                </div>
-                <p className="text-sm text-mute">Add-ons are priced in our reply, so they are not in the estimate.</p>
-                <Field id="q-flight" label="Arrival flight number" optional>
-                  <input type="text" placeholder="KL 569" autoComplete="off" {...bind('flight')} />
-                </Field>
-              </Panel>
-
-              <Panel n="04" title="Guest Details">
-                <div className="grid gap-6 md:grid-cols-2">
-                  <Field error={errors.name} id="q-name" label="Full name">
-                    <input type="text" autoComplete="name" {...bind('name')} />
-                  </Field>
-                  <Field error={errors.email} id="q-email" label="Email">
-                    <input type="email" autoComplete="email" {...bind('email')} />
-                  </Field>
-                  <Field error={errors.whatsapp} id="q-whatsapp" label="WhatsApp number">
-                    <input type="tel" autoComplete="tel" placeholder="+44 7700 900123" {...bind('whatsapp')} />
-                  </Field>
-                  <Field error={errors.country} id="q-country" label="Country of residence">
-                    <input type="text" autoComplete="country-name" {...bind('country')} />
-                  </Field>
-                </div>
-                <Field id="q-notes" label="Notes" optional>
-                  <textarea rows={4} placeholder="Dietary needs, photography gear, lodge preferences" {...bind('notes')} />
-                </Field>
-              </Panel>
-            </div>
-
-            <aside aria-label="Live estimate" className="lg:sticky lg:top-24">
-              <div className="rounded-2xl border border-teal/35 bg-obsidian/80 p-6 shadow-[0_30px_90px_-40px_rgb(0_245_160/0.6)] backdrop-blur-xl">
-                <div className="flex items-center gap-3 text-sm font-semibold text-teal">
-                  <span className="pulse-dot" aria-hidden="true" />
-                  Live estimate
-                </div>
-                <p className="mt-4 font-display text-xl leading-tight font-semibold tracking-tight">{packageLabel(ctx)}</p>
-                <p className="mt-1 text-sm text-mute">{activeStyle}</p>
-
-                <div className="mt-6 overflow-hidden font-mono text-5xl font-bold tracking-tighter tabular-nums text-amber" aria-live="polite" aria-atomic="true">
-                  <motion.span
-                    key={pricing ? `${pricing.computedTotal}-${activeStyle}-${quote.tent}` : 'none'}
-                    initial={{ y: 18, opacity: 0 }}
-                    animate={{ y: 0, opacity: 1 }}
-                    transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-                    className="block"
-                  >
-                    {pricing ? usd(pricing.computedTotal) : '--'}
-                  </motion.span>
-                </div>
-                <p className="mt-2 font-mono text-[0.82rem] text-ink/90">
-                  {pricing
-                    ? `${usd(pricing.rate)}/day × ${pricing.safeDays}d · ${tentMultiplier}× ${quote.tent}`
-                    : 'No package selected'}
-                </p>
-
-                <dl className="mt-6 border-t border-white/12 pt-2 text-sm">
-                  {rows.map(([k, v]) => (
-                    <div key={k} className="flex justify-between gap-4 border-b border-white/8 py-2.5">
-                      <dt className="text-mute">{k}</dt>
-                      <dd className="text-right font-mono text-[0.82rem]">{v}</dd>
-                    </div>
-                  ))}
-                </dl>
-
-                <button type="submit" disabled={status === 'sending'} className="btn btn-primary mt-6 w-full px-3! disabled:opacity-70">
-                  {status === 'sending' ? (
-                    <>
-                      <LoaderCircle className="animate-spin" size={18} /> Sending
-                    </>
-                  ) : (
-                    <span>
-                      Request booking · <span className="font-mono">{pricing ? usd(pricing.computedTotal) : '$0'}</span>
-                    </span>
-                  )}
-                </button>
-                <a href={whatsappLink(quoteMessage(ctx))} target="_blank" rel="noreferrer" className="btn btn-ghost mt-3 w-full">
-                  <WhatsAppIcon /> Send via WhatsApp
-                </a>
-                {Object.keys(errors).length > 0 && (
-                  <p role="alert" className="mt-4 text-sm font-medium text-[#ff9d80]">
-                    {plural(Object.keys(errors).length, 'field needs', 'fields need')} attention before this can be sent.
-                  </p>
-                )}
-                {status === 'error' && (
-                  <p role="alert" className="mt-4 flex gap-2 text-sm font-medium text-[#ff9d80]">
-                    <TriangleAlert className="mt-0.5 flex-none" size={17} />
-                    <span>
-                      That did not send. Use WhatsApp above, or email{' '}
-                      <a className="underline" href={`mailto:${company.email}`}>
-                        {company.email}
-                      </a>
-                      . Your details are still here.
-                    </span>
-                  </p>
-                )}
-                <p className="mt-5 text-sm leading-relaxed text-mute">
-                  {RATES_ARE_DRAFT ? 'Based on draft guide rates. ' : ''}No payment is taken here. Child rates and add-ons are confirmed in our reply.
-                </p>
-              </div>
-            </aside>
-          </form>
-        )}
-      </div>
-    </section>
-  )
-}
+                      <p id="parks-hint" className="

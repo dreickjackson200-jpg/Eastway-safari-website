@@ -11,7 +11,7 @@ export const company = {
   name: 'Safaris by Eastway Adventures',
   about:
     'A small Arusha team that answers its own phone. The people who plan your trip are the same people who drive, guide and summit with you.',
-  email: 'info@eastwayadventures.org',
+  email: 'info@eastwayadventures.co.tz',
   phone: '+255 743 640 285',
   phoneHref: 'tel:+255743640285',
   whatsapp: '255743640285',
